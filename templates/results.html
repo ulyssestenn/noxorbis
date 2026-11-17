@@ -1,0 +1,137 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ place.name or "Night sky" }} – {{ report.date | longdate }} – Nox Orbis{% endblock %}
+
+{% macro magnitude(value) %}
+    {%- if value is none -%}–{%- else -%}{{ ("%.1f" | format(value)) | replace("-", "−") }}{%- endif -%}
+{% endmacro %}
+
+{% macro sightings_table(sightings) %}
+<table class="sightings">
+    <thead>
+        <tr>
+            <th scope="col">Object</th>
+            <th scope="col">Type</th>
+            <th scope="col">Constellation</th>
+            <th scope="col" class="number" title="Apparent magnitude: lower numbers are brighter">Mag</th>
+            <th scope="col">Best at</th>
+            <th scope="col" class="number">Altitude</th>
+            <th scope="col">Facing</th>
+            <th scope="col">Visible</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in sightings %}
+        <tr>
+            <th scope="row">
+                <span class="object-id">{{ s.id }}</span>
+                {% if s.name %}<span class="object-name">{{ s.name }}</span>{% endif %}
+                {% if s.details.phase %}
+                <span class="object-name">{{ s.details.phase }}, {{ (s.details.illumination * 100) | round | int }}% lit</span>
+                {% endif %}
+            </th>
+            <td data-label="Type">{{ s.kind }}</td>
+            <td data-label="Constellation">{{ s.constellation }}</td>
+            <td data-label="Magnitude" class="number">{{ magnitude(s.magnitude) }}</td>
+            <td data-label="Best at">{{ s.best_time | clock }}</td>
+            <td data-label="Altitude" class="number">{{ s.best_altitude | round | int }}°</td>
+            <td data-label="Facing">{{ s.best_direction }}</td>
+            <td data-label="Visible">{{ s.visible_from | clock }} – {{ s.visible_until | clock }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endmacro %}
+
+{% block main %}
+{% include "_search_form.html" %}
+
+<section class="night-heading">
+    <p class="eyebrow">Night of {{ report.date | longdate }}</p>
+    <h1>{{ place.name or "Your coordinates" }}</h1>
+    <p class="coordinates">
+        {{ "%.3f" | format(report.latitude | abs) }}° {{ "N" if report.latitude >= 0 else "S" }},
+        {{ "%.3f" | format(report.longitude | abs) }}° {{ "E" if report.longitude >= 0 else "W" }}
+        · times in {{ report.timezone | replace("_", " ") }}
+    </p>
+    <nav class="night-nav" aria-label="Change night">
+        <a href="{{ url_for('night', **previous_night) }}">← Previous night</a>
+        <a href="{{ url_for('night', **next_night) }}">Next night →</a>
+    </nav>
+</section>
+
+{% if alternatives %}
+<p class="alternatives">
+    Not the right place? Try
+    {% for other in alternatives %}
+    <a href="{{ url_for('night', lat=other.latitude, lon=other.longitude, tz=other.timezone or '', name=other.name, date=report.date.isoformat()) }}">{{ other.name }}</a>{{ "," if not loop.last }}
+    {% endfor %}
+</p>
+{% endif %}
+
+{% if not timezone_known %}
+<p class="notice">Couldn't work out the timezone for this spot, so times are shown in UTC.</p>
+{% endif %}
+
+<section class="summary" aria-label="The night at a glance">
+    <div class="tile">
+        <span class="tile-label">Sunset</span>
+        <span class="tile-value">{{ report.sunset | clock }}</span>
+    </div>
+    <div class="tile">
+        <span class="tile-label">{{ "Dark sky" if report.darkness == "astronomical" else "Darkest sky" }}</span>
+        <span class="tile-value">
+            {% if report.dark_from and report.dark_until %}
+            {{ report.dark_from | clock }} – {{ report.dark_until | clock }}
+            {% elif report.darkness %}All night{% else %}None{% endif %}
+        </span>
+    </div>
+    <div class="tile">
+        <span class="tile-label">Sunrise</span>
+        <span class="tile-value">{{ report.sunrise | clock }}</span>
+    </div>
+    <div class="tile">
+        <span class="tile-label">Moon</span>
+        <span class="tile-value">{{ report.moon_phase }}</span>
+        <span class="tile-note">{{ (report.moon_illumination * 100) | round | int }}% lit</span>
+    </div>
+</section>
+
+{% if report.darkness == "nautical" %}
+<p class="notice">
+    The sky doesn't get fully dark here on this date. Deep-sky objects are
+    listed for the darkest stretch of twilight, but the fainter ones will be
+    washed out.
+</p>
+{% elif report.darkness == "civil" %}
+<p class="notice">
+    The Sun stays close to the horizon all night here on this date, so the
+    sky only reaches twilight: bright enough to hide deep-sky objects.
+</p>
+{% elif not report.darkness %}
+<p class="notice">There is no night here on this date: the Sun doesn't get far enough below the horizon.</p>
+{% endif %}
+
+<section>
+    <h2>Moon and planets <span class="count">{{ report.solar_system | length }}</span></h2>
+    {% if report.solar_system %}
+    {{ sightings_table(report.solar_system) }}
+    {% else %}
+    <p class="empty">Neither the Moon nor any planet is up while the sky is dark.</p>
+    {% endif %}
+</section>
+
+<section>
+    <h2>Deep sky <span class="count">{{ report.deep_sky | length }}</span></h2>
+    {% if report.deep_sky %}
+    <p class="section-note">
+        Clusters, nebulae and galaxies that climb at least 10° above the
+        horizon while the sky is dark, brightest first. Lower magnitudes are
+        brighter; about 6 is the naked-eye limit under a dark sky.
+    </p>
+    {{ sightings_table(report.deep_sky) }}
+    {% else %}
+    <p class="empty">No deep-sky objects are observable on this night.</p>
+    {% endif %}
+</section>
+{% endblock %}

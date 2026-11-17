@@ -1,0 +1,13 @@
+<form class="search" action="{{ url_for('night') }}" method="get">
+    <label class="field field-location">
+        <span>Location</span>
+        <input type="text" name="location" value="{{ location or '' }}"
+               placeholder="City, or latitude, longitude" autocomplete="off" required
+               {% if autofocus %}autofocus{% endif %}>
+    </label>
+    <label class="field">
+        <span>Night of</span>
+        <input type="date" name="date" value="{{ today }}" min="1900-01-01" max="2050-12-31" required>
+    </label>
+    <button type="submit">Show the sky</button>
+</form>

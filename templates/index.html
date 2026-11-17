@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+
+{% block main %}
+<section class="hero">
+    <h1>What's worth looking at tonight?</h1>
+    <p class="lede">
+        Pick a place and a night. Nox Orbis works out which planets, clusters,
+        nebulae and galaxies will be up while the sky is dark, and when each
+        one is best placed.
+    </p>
+
+    {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    {% set autofocus = true %}
+    {% include "_search_form.html" %}
+</section>
+
+{% if not error %}
+<script>
+    // The server only knows its own date; "tonight" should mean the visitor's.
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    document.querySelector('input[name="date"]').value = local.toISOString().slice(0, 10);
+</script>
+{% endif %}
+{% endblock %}

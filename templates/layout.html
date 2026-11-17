@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Nox Orbis{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="wordmark" href="{{ url_for('index') }}">Nox <span>Orbis</span></a>
+    </header>
+
+    <main>
+        {% block main %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>
+            Positions calculated with <a href="https://rhodesmill.org/skyfield/">Skyfield</a>
+            and the JPL DE421 ephemeris. Deep-sky catalog from
+            <a href="https://github.com/mattiaverga/OpenNGC">OpenNGC</a> (CC BY-SA 4.0).
+            Place lookup by <a href="https://open-meteo.com/">Open-Meteo</a>.
+        </p>
+    </footer>
+</body>
+</html>

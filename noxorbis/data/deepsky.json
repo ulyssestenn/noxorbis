@@ -1,0 +1,3186 @@
+{
+ "source": "OpenNGC (https://github.com/mattiaverga/OpenNGC)",
+ "license": "CC-BY-SA-4.0",
+ "database_date": "20260501",
+ "selection": "All Messier objects plus other objects of magnitude <= 7.0",
+ "objects": [
+  {
+   "id": "ESO056-115",
+   "name": "Large Magellanic Cloud",
+   "type": "Galaxy",
+   "constellation": "Dor",
+   "ra_hours": 5.39292,
+   "dec_degrees": -69.7561,
+   "magnitude": 0.29,
+   "size_arcmin": [
+    646.0,
+    550.0
+   ],
+   "surface_brightness": 23.45
+  },
+  {
+   "id": "M45",
+   "name": "Pleiades",
+   "type": "Open cluster",
+   "constellation": "Tau",
+   "ra_hours": 3.79128,
+   "dec_degrees": 24.1053,
+   "magnitude": 1.2,
+   "size_arcmin": [
+    150.0,
+    150.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 292",
+   "name": "Small Magellanic Cloud",
+   "type": "Galaxy",
+   "constellation": "Tuc",
+   "ra_hours": 0.87911,
+   "dec_degrees": -72.8286,
+   "magnitude": 2.3,
+   "size_arcmin": [
+    299.92,
+    179.89
+   ],
+   "surface_brightness": 23.42
+  },
+  {
+   "id": "IC 2391",
+   "name": "omi Vel Cluster",
+   "type": "Open cluster",
+   "constellation": "Vel",
+   "ra_hours": 8.67552,
+   "dec_degrees": -53.0355,
+   "magnitude": 2.5,
+   "size_arcmin": [
+    29.1,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1980",
+   "name": "Lower Sword",
+   "type": "Cluster with nebula",
+   "constellation": "Ori",
+   "ra_hours": 5.59055,
+   "dec_degrees": -5.9099,
+   "magnitude": 2.5,
+   "size_arcmin": [
+    9.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6231",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Sco",
+   "ra_hours": 16.90303,
+   "dec_degrees": -41.8243,
+   "magnitude": 2.6,
+   "size_arcmin": [
+    13.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 3372",
+   "name": "Carina Nebula",
+   "type": "Emission nebula",
+   "constellation": "Car",
+   "ra_hours": 10.75237,
+   "dec_degrees": -59.8667,
+   "magnitude": 3.0,
+   "size_arcmin": [
+    120.0,
+    120.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 3532",
+   "name": "Wishing Well Cluster",
+   "type": "Open cluster",
+   "constellation": "Car",
+   "ra_hours": 11.09662,
+   "dec_degrees": -58.7705,
+   "magnitude": 3.0,
+   "size_arcmin": [
+    12.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M44",
+   "name": "Beehive",
+   "type": "Open cluster",
+   "constellation": "Cnc",
+   "ra_hours": 8.67283,
+   "dec_degrees": 19.6721,
+   "magnitude": 3.1,
+   "size_arcmin": [
+    108.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M7",
+   "name": "Ptolemy's Cluster",
+   "type": "Open cluster",
+   "constellation": "Sco",
+   "ra_hours": 17.89755,
+   "dec_degrees": -34.7928,
+   "magnitude": 3.3,
+   "size_arcmin": [
+    22.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M31",
+   "name": "Andromeda Galaxy",
+   "type": "Galaxy",
+   "constellation": "And",
+   "ra_hours": 0.71232,
+   "dec_degrees": 41.2691,
+   "magnitude": 3.44,
+   "size_arcmin": [
+    177.83,
+    69.66
+   ],
+   "surface_brightness": 23.63
+  },
+  {
+   "id": "Cl399",
+   "name": "Brocchi's Cluster",
+   "type": "Star group",
+   "constellation": "Vul",
+   "ra_hours": 19.42333,
+   "dec_degrees": 20.1833,
+   "magnitude": 3.6,
+   "size_arcmin": [
+    70.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 869",
+   "name": "h Persei Cluster",
+   "type": "Open cluster",
+   "constellation": "Per",
+   "ra_hours": 2.31627,
+   "dec_degrees": 57.1172,
+   "magnitude": 3.7,
+   "size_arcmin": [
+    14.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2516",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Car",
+   "ra_hours": 7.96863,
+   "dec_degrees": -60.7535,
+   "magnitude": 3.8,
+   "size_arcmin": [
+    24.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 884",
+   "name": "chi Persei Cluster",
+   "type": "Open cluster",
+   "constellation": "Per",
+   "ra_hours": 2.37558,
+   "dec_degrees": 57.1441,
+   "magnitude": 3.8,
+   "size_arcmin": [
+    10.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 4592",
+   "name": null,
+   "type": "Reflection nebula",
+   "constellation": "Sco",
+   "ra_hours": 16.19963,
+   "dec_degrees": -19.4547,
+   "magnitude": 3.9,
+   "size_arcmin": [
+    60.0,
+    40.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2232",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Mon",
+   "ra_hours": 6.46698,
+   "dec_degrees": -4.8474,
+   "magnitude": 3.9,
+   "size_arcmin": [
+    9.9,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2264",
+   "name": "Christmas Tree Cluster",
+   "type": "Cluster with nebula",
+   "constellation": "Mon",
+   "ra_hours": 6.68285,
+   "dec_degrees": 9.8955,
+   "magnitude": 3.9,
+   "size_arcmin": [
+    11.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M42",
+   "name": "Great Orion Nebula",
+   "type": "Cluster with nebula",
+   "constellation": "Ori",
+   "ra_hours": 5.58791,
+   "dec_degrees": -5.3897,
+   "magnitude": 4.0,
+   "size_arcmin": [
+    90.0,
+    60.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 7000",
+   "name": "North America Nebula",
+   "type": "Emission nebula",
+   "constellation": "Cyg",
+   "ra_hours": 20.98809,
+   "dec_degrees": 44.5288,
+   "magnitude": 4.0,
+   "size_arcmin": [
+    120.0,
+    30.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 104",
+   "name": "47 Tuc Cluster",
+   "type": "Globular cluster",
+   "constellation": "Tuc",
+   "ra_hours": 0.40149,
+   "dec_degrees": -72.0814,
+   "magnitude": 4.09,
+   "size_arcmin": [
+    31.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2362",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "CMa",
+   "ra_hours": 7.31152,
+   "dec_degrees": -24.9542,
+   "magnitude": 4.1,
+   "size_arcmin": [
+    7.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 4665",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Oph",
+   "ra_hours": 17.77422,
+   "dec_degrees": 5.6487,
+   "magnitude": 4.2,
+   "size_arcmin": [
+    24.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M6",
+   "name": "Butterfly Cluster",
+   "type": "Open cluster",
+   "constellation": "Sco",
+   "ra_hours": 17.67243,
+   "dec_degrees": -32.2542,
+   "magnitude": 4.2,
+   "size_arcmin": [
+    15.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1981",
+   "name": "Upper Sword",
+   "type": "Cluster with nebula",
+   "constellation": "Ori",
+   "ra_hours": 5.586,
+   "dec_degrees": -4.4251,
+   "magnitude": 4.2,
+   "size_arcmin": [
+    9.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 3114",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Car",
+   "ra_hours": 10.04155,
+   "dec_degrees": -60.1305,
+   "magnitude": 4.2,
+   "size_arcmin": [
+    12.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 2581",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Car",
+   "ra_hours": 10.4581,
+   "dec_degrees": -57.6173,
+   "magnitude": 4.3,
+   "size_arcmin": [
+    6.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M47",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Pup",
+   "ra_hours": 7.60973,
+   "dec_degrees": -14.4826,
+   "magnitude": 4.4,
+   "size_arcmin": [
+    19.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 2944",
+   "name": "lam Cen Nebula",
+   "type": "Cluster with nebula",
+   "constellation": "Cen",
+   "ra_hours": 11.59637,
+   "dec_degrees": -63.0198,
+   "magnitude": 4.5,
+   "size_arcmin": [
+    7.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M24",
+   "name": "Small Sgr Star Cloud",
+   "type": "Star group",
+   "constellation": "Sgr",
+   "ra_hours": 18.28226,
+   "dec_degrees": -18.5146,
+   "magnitude": 4.5,
+   "size_arcmin": [
+    120.0,
+    60.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M41",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "CMa",
+   "ra_hours": 6.76665,
+   "dec_degrees": -20.7542,
+   "magnitude": 4.5,
+   "size_arcmin": [
+    12.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 2395",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Vel",
+   "ra_hours": 8.70836,
+   "dec_degrees": -48.1506,
+   "magnitude": 4.6,
+   "size_arcmin": [
+    6.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 4756",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Se2",
+   "ra_hours": 18.64764,
+   "dec_degrees": 5.4622,
+   "magnitude": 4.6,
+   "size_arcmin": [
+    24.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M25",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Sgr",
+   "ra_hours": 18.52966,
+   "dec_degrees": -19.1149,
+   "magnitude": 4.6,
+   "size_arcmin": [
+    14.1,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M39",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cyg",
+   "ra_hours": 21.53009,
+   "dec_degrees": 48.4382,
+   "magnitude": 4.6,
+   "size_arcmin": [
+    19.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6530",
+   "name": null,
+   "type": "Cluster with nebula",
+   "constellation": "Sgr",
+   "ra_hours": 18.07529,
+   "dec_degrees": -24.3581,
+   "magnitude": 4.6,
+   "size_arcmin": [
+    6.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6633",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Oph",
+   "ra_hours": 18.45423,
+   "dec_degrees": 6.5082,
+   "magnitude": 4.6,
+   "size_arcmin": [
+    12.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 4605",
+   "name": null,
+   "type": "Nebula",
+   "constellation": "Sco",
+   "ra_hours": 16.50347,
+   "dec_degrees": -25.1152,
+   "magnitude": 4.7,
+   "size_arcmin": [
+    30.0,
+    15.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2547",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Vel",
+   "ra_hours": 8.1693,
+   "dec_degrees": -49.2057,
+   "magnitude": 4.7,
+   "size_arcmin": [
+    7.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 3293",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Car",
+   "ra_hours": 10.59688,
+   "dec_degrees": -58.2245,
+   "magnitude": 4.7,
+   "size_arcmin": [
+    5.1,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2239",
+   "name": null,
+   "type": "Cluster with nebula",
+   "constellation": "Mon",
+   "ra_hours": 6.5321,
+   "dec_degrees": 4.9429,
+   "magnitude": 4.8,
+   "size_arcmin": [
+    9.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M10",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Oph",
+   "ra_hours": 16.9525,
+   "dec_degrees": -4.0993,
+   "magnitude": 4.98,
+   "size_arcmin": [
+    9.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1499",
+   "name": "California Nebula",
+   "type": "Nebula",
+   "constellation": "Per",
+   "ra_hours": 4.05401,
+   "dec_degrees": 36.3675,
+   "magnitude": 5.0,
+   "size_arcmin": [
+    160.0,
+    40.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 4604",
+   "name": "rho Oph Nebula",
+   "type": "Nebula",
+   "constellation": "Oph",
+   "ra_hours": 16.42532,
+   "dec_degrees": -23.4366,
+   "magnitude": 5.1,
+   "size_arcmin": [
+    60.0,
+    25.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M35",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Gem",
+   "ra_hours": 6.15141,
+   "dec_degrees": 24.3386,
+   "magnitude": 5.1,
+   "size_arcmin": [
+    24.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6025",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "TrA",
+   "ra_hours": 16.05494,
+   "dec_degrees": -60.4314,
+   "magnitude": 5.1,
+   "size_arcmin": [
+    11.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6397",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Ara",
+   "ra_hours": 17.67816,
+   "dec_degrees": -53.6737,
+   "magnitude": 5.17,
+   "size_arcmin": [
+    15.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M34",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Per",
+   "ra_hours": 2.70206,
+   "dec_degrees": 42.7461,
+   "magnitude": 5.2,
+   "size_arcmin": [
+    22.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6871",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cyg",
+   "ra_hours": 20.09984,
+   "dec_degrees": 35.7773,
+   "magnitude": 5.2,
+   "size_arcmin": [
+    9.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 3766",
+   "name": "Pearl Cluster",
+   "type": "Open cluster",
+   "constellation": "Cen",
+   "ra_hours": 11.604,
+   "dec_degrees": -61.6052,
+   "magnitude": 5.3,
+   "size_arcmin": [
+    6.9,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 5138",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cen",
+   "ra_hours": 13.45423,
+   "dec_degrees": -59.0409,
+   "magnitude": 5.33,
+   "size_arcmin": [
+    4.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 5139",
+   "name": "Omega Centauri",
+   "type": "Globular cluster",
+   "constellation": "Cen",
+   "ra_hours": 13.44608,
+   "dec_degrees": -47.4769,
+   "magnitude": 5.33,
+   "size_arcmin": [
+    27.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M4",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Sco",
+   "ra_hours": 16.39317,
+   "dec_degrees": -26.5255,
+   "magnitude": 5.4,
+   "size_arcmin": [
+    28.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2281",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Aur",
+   "ra_hours": 6.80496,
+   "dec_degrees": 41.0789,
+   "magnitude": 5.4,
+   "size_arcmin": [
+    10.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6087",
+   "name": "S Nor Cluster",
+   "type": "Open cluster",
+   "constellation": "Nor",
+   "ra_hours": 16.31405,
+   "dec_degrees": -57.9346,
+   "magnitude": 5.4,
+   "size_arcmin": [
+    10.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6281",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Sco",
+   "ra_hours": 17.07814,
+   "dec_degrees": -37.9852,
+   "magnitude": 5.4,
+   "size_arcmin": [
+    10.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M23",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Sgr",
+   "ra_hours": 17.95133,
+   "dec_degrees": -18.9853,
+   "magnitude": 5.5,
+   "size_arcmin": [
+    16.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 5662",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cen",
+   "ra_hours": 14.59377,
+   "dec_degrees": -56.6181,
+   "magnitude": 5.5,
+   "size_arcmin": [
+    8.1,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6374",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Sco",
+   "ra_hours": 17.57848,
+   "dec_degrees": -32.5814,
+   "magnitude": 5.5,
+   "size_arcmin": [
+    6.9,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M19",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Oph",
+   "ra_hours": 17.0438,
+   "dec_degrees": -26.2679,
+   "magnitude": 5.57,
+   "size_arcmin": [
+    7.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M37",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Aur",
+   "ra_hours": 5.87176,
+   "dec_degrees": 32.553,
+   "magnitude": 5.6,
+   "size_arcmin": [
+    11.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 5460",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cen",
+   "ra_hours": 14.12439,
+   "dec_degrees": -48.3425,
+   "magnitude": 5.6,
+   "size_arcmin": [
+    13.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6067",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Nor",
+   "ra_hours": 16.21974,
+   "dec_degrees": -54.2189,
+   "magnitude": 5.6,
+   "size_arcmin": [
+    8.1,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 7686",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "And",
+   "ra_hours": 23.50205,
+   "dec_degrees": 49.1341,
+   "magnitude": 5.6,
+   "size_arcmin": [
+    3.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2808",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Car",
+   "ra_hours": 9.20071,
+   "dec_degrees": -64.8628,
+   "magnitude": 5.69,
+   "size_arcmin": [
+    9.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 752",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "And",
+   "ra_hours": 1.95967,
+   "dec_degrees": 37.8334,
+   "magnitude": 5.7,
+   "size_arcmin": [
+    39.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M14",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Oph",
+   "ra_hours": 17.62671,
+   "dec_degrees": -3.2459,
+   "magnitude": 5.73,
+   "size_arcmin": [
+    9.9,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M33",
+   "name": "Triangulum Galaxy",
+   "type": "Galaxy",
+   "constellation": "Tri",
+   "ra_hours": 1.56414,
+   "dec_degrees": 30.6602,
+   "magnitude": 5.79,
+   "size_arcmin": [
+    62.09,
+    36.73
+   ],
+   "surface_brightness": 23.61
+  },
+  {
+   "id": "M11",
+   "name": "Amas de l'Ecu de Sobieski",
+   "type": "Open cluster",
+   "constellation": "Sct",
+   "ra_hours": 18.85166,
+   "dec_degrees": -6.27,
+   "magnitude": 5.8,
+   "size_arcmin": [
+    9.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M13",
+   "name": "Hercules Globular Cluster",
+   "type": "Globular cluster",
+   "constellation": "Her",
+   "ra_hours": 16.6949,
+   "dec_degrees": 36.4613,
+   "magnitude": 5.8,
+   "size_arcmin": [
+    16.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M48",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Hya",
+   "ra_hours": 8.22866,
+   "dec_degrees": -5.7504,
+   "magnitude": 5.8,
+   "size_arcmin": [
+    28.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M8",
+   "name": "Lagoon Nebula",
+   "type": "Nebula",
+   "constellation": "Sgr",
+   "ra_hours": 18.06146,
+   "dec_degrees": -24.3802,
+   "magnitude": 5.8,
+   "size_arcmin": [
+    45.0,
+    30.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1788",
+   "name": null,
+   "type": "Reflection nebula",
+   "constellation": "Ori",
+   "ra_hours": 5.11478,
+   "dec_degrees": -3.341,
+   "magnitude": 5.8,
+   "size_arcmin": [
+    2.0,
+    2.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2477",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Pup",
+   "ra_hours": 7.86938,
+   "dec_degrees": -38.5333,
+   "magnitude": 5.8,
+   "size_arcmin": [
+    18.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6124",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Sco",
+   "ra_hours": 16.42224,
+   "dec_degrees": -40.6537,
+   "magnitude": 5.8,
+   "size_arcmin": [
+    13.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M21",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Sgr",
+   "ra_hours": 18.0704,
+   "dec_degrees": -22.4901,
+   "magnitude": 5.9,
+   "size_arcmin": [
+    6.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M50",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Mon",
+   "ra_hours": 7.04458,
+   "dec_degrees": -8.364,
+   "magnitude": 5.9,
+   "size_arcmin": [
+    14.1,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2169",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Ori",
+   "ra_hours": 6.1401,
+   "dec_degrees": 13.9649,
+   "magnitude": 5.9,
+   "size_arcmin": [
+    7.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 5281",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cen",
+   "ra_hours": 13.77643,
+   "dec_degrees": -62.9165,
+   "magnitude": 5.9,
+   "size_arcmin": [
+    6.9,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6250",
+   "name": null,
+   "type": "Cluster with nebula",
+   "constellation": "Ara",
+   "ra_hours": 16.96558,
+   "dec_degrees": -45.9366,
+   "magnitude": 5.9,
+   "size_arcmin": [
+    9.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M5",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Se1",
+   "ra_hours": 15.30938,
+   "dec_degrees": 2.0827,
+   "magnitude": 5.95,
+   "size_arcmin": [
+    15.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 4703",
+   "name": "Eagle Nebula",
+   "type": "Nebula",
+   "constellation": "Se2",
+   "ra_hours": 18.31562,
+   "dec_degrees": -13.8454,
+   "magnitude": 6.0,
+   "size_arcmin": [
+    5.05,
+    5.05
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M16",
+   "name": "Eagle Nebula",
+   "type": "Nebula",
+   "constellation": "Se2",
+   "ra_hours": 18.31338,
+   "dec_degrees": -13.8072,
+   "magnitude": 6.0,
+   "size_arcmin": [
+    120.0,
+    25.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M36",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Aur",
+   "ra_hours": 5.60493,
+   "dec_degrees": 34.1407,
+   "magnitude": 6.0,
+   "size_arcmin": [
+    7.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2238",
+   "name": "Rosette Nebula",
+   "type": "Emission nebula",
+   "constellation": "Mon",
+   "ra_hours": 6.51121,
+   "dec_degrees": 5.0131,
+   "magnitude": 6.0,
+   "size_arcmin": [
+    80.0,
+    60.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2301",
+   "name": "Great Bird Cluster",
+   "type": "Open cluster",
+   "constellation": "Mon",
+   "ra_hours": 6.86258,
+   "dec_degrees": 0.4592,
+   "magnitude": 6.0,
+   "size_arcmin": [
+    10.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 3228",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Vel",
+   "ra_hours": 10.35618,
+   "dec_degrees": -51.7226,
+   "magnitude": 6.0,
+   "size_arcmin": [
+    6.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 5316",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cen",
+   "ra_hours": 13.89923,
+   "dec_degrees": -61.8691,
+   "magnitude": 6.0,
+   "size_arcmin": [
+    9.9,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6322",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Sco",
+   "ra_hours": 17.30716,
+   "dec_degrees": -42.934,
+   "magnitude": 6.0,
+   "size_arcmin": [
+    6.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6605",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Se2",
+   "ra_hours": 18.27269,
+   "dec_degrees": -15.0152,
+   "magnitude": 6.0,
+   "size_arcmin": [
+    6.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M12",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Oph",
+   "ra_hours": 16.78737,
+   "dec_degrees": -1.9478,
+   "magnitude": 6.07,
+   "size_arcmin": [
+    11.1,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 1287",
+   "name": null,
+   "type": "Reflection nebula",
+   "constellation": "Sct",
+   "ra_hours": 18.5238,
+   "dec_degrees": -10.7958,
+   "magnitude": 6.1,
+   "size_arcmin": [
+    20.0,
+    10.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M46",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Pup",
+   "ra_hours": 7.69634,
+   "dec_degrees": -14.81,
+   "magnitude": 6.1,
+   "size_arcmin": [
+    21.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M71",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Sge",
+   "ra_hours": 19.89614,
+   "dec_degrees": 18.7784,
+   "magnitude": 6.1,
+   "size_arcmin": [
+    6.9,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1746",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Tau",
+   "ra_hours": 5.06394,
+   "dec_degrees": 23.7676,
+   "magnitude": 6.1,
+   "size_arcmin": [
+    18.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2669",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Vel",
+   "ra_hours": 8.77294,
+   "dec_degrees": -52.9475,
+   "magnitude": 6.1,
+   "size_arcmin": [
+    8.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 7160",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cep",
+   "ra_hours": 21.89452,
+   "dec_degrees": 62.6033,
+   "magnitude": 6.1,
+   "size_arcmin": [
+    4.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M22",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Sgr",
+   "ra_hours": 18.60672,
+   "dec_degrees": -23.9034,
+   "magnitude": 6.17,
+   "size_arcmin": [
+    12.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M93",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Pup",
+   "ra_hours": 7.74145,
+   "dec_degrees": -23.8531,
+   "magnitude": 6.2,
+   "size_arcmin": [
+    15.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1545",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Per",
+   "ra_hours": 4.34896,
+   "dec_degrees": 50.2553,
+   "magnitude": 6.2,
+   "size_arcmin": [
+    4.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M2",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Aqr",
+   "ra_hours": 21.5575,
+   "dec_degrees": -0.8233,
+   "magnitude": 6.25,
+   "size_arcmin": [
+    8.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6752",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Pav",
+   "ra_hours": 19.18105,
+   "dec_degrees": -59.9819,
+   "magnitude": 6.28,
+   "size_arcmin": [
+    13.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M15",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Peg",
+   "ra_hours": 21.49955,
+   "dec_degrees": 12.1668,
+   "magnitude": 6.3,
+   "size_arcmin": [
+    11.1,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2546",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Pup",
+   "ra_hours": 8.20434,
+   "dec_degrees": -37.5943,
+   "magnitude": 6.3,
+   "size_arcmin": [
+    16.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 5617",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cen",
+   "ra_hours": 14.49558,
+   "dec_degrees": -60.7108,
+   "magnitude": 6.3,
+   "size_arcmin": [
+    5.1,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6940",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Vul",
+   "ra_hours": 20.57408,
+   "dec_degrees": 28.2827,
+   "magnitude": 6.3,
+   "size_arcmin": [
+    10.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M3",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "CVn",
+   "ra_hours": 13.70312,
+   "dec_degrees": 28.3754,
+   "magnitude": 6.39,
+   "size_arcmin": [
+    16.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M38",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Aur",
+   "ra_hours": 5.47847,
+   "dec_degrees": 35.8549,
+   "magnitude": 6.4,
+   "size_arcmin": [
+    9.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1528",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Per",
+   "ra_hours": 4.25524,
+   "dec_degrees": 51.2115,
+   "magnitude": 6.4,
+   "size_arcmin": [
+    9.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1647",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Tau",
+   "ra_hours": 4.76544,
+   "dec_degrees": 19.0951,
+   "magnitude": 6.4,
+   "size_arcmin": [
+    27.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1662",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Ori",
+   "ra_hours": 4.80804,
+   "dec_degrees": 10.9304,
+   "magnitude": 6.4,
+   "size_arcmin": [
+    13.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 457",
+   "name": "Owl Cluster",
+   "type": "Open cluster",
+   "constellation": "Cas",
+   "ra_hours": 1.32574,
+   "dec_degrees": 58.2907,
+   "magnitude": 6.4,
+   "size_arcmin": [
+    7.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6242",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Sco",
+   "ra_hours": 16.92596,
+   "dec_degrees": -39.4609,
+   "magnitude": 6.4,
+   "size_arcmin": [
+    6.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 7243",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Lac",
+   "ra_hours": 22.25238,
+   "dec_degrees": 49.8975,
+   "magnitude": 6.4,
+   "size_arcmin": [
+    15.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M55",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Sgr",
+   "ra_hours": 19.6665,
+   "dec_degrees": -30.9621,
+   "magnitude": 6.49,
+   "size_arcmin": [
+    12.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 1805",
+   "name": null,
+   "type": "Cluster with nebula",
+   "constellation": "Cas",
+   "ra_hours": 2.54486,
+   "dec_degrees": 61.4569,
+   "magnitude": 6.5,
+   "size_arcmin": [
+    60.0,
+    60.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 1848",
+   "name": null,
+   "type": "Cluster with nebula",
+   "constellation": "Cas",
+   "ra_hours": 2.85294,
+   "dec_degrees": 60.4025,
+   "magnitude": 6.5,
+   "size_arcmin": [
+    40.0,
+    10.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 129",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cas",
+   "ra_hours": 0.4995,
+   "dec_degrees": 60.2112,
+   "magnitude": 6.5,
+   "size_arcmin": [
+    5.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2354",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "CMa",
+   "ra_hours": 7.2348,
+   "dec_degrees": -25.6889,
+   "magnitude": 6.5,
+   "size_arcmin": [
+    4.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2520",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Pup",
+   "ra_hours": 8.08283,
+   "dec_degrees": -28.1467,
+   "magnitude": 6.5,
+   "size_arcmin": [
+    9.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2539",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Pup",
+   "ra_hours": 8.17694,
+   "dec_degrees": -12.8207,
+   "magnitude": 6.5,
+   "size_arcmin": [
+    12.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 5822",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Lup",
+   "ra_hours": 15.07257,
+   "dec_degrees": -54.3964,
+   "magnitude": 6.5,
+   "size_arcmin": [
+    18.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 654",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cas",
+   "ra_hours": 1.73317,
+   "dec_degrees": 61.8827,
+   "magnitude": 6.5,
+   "size_arcmin": [
+    6.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6604",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Se2",
+   "ra_hours": 18.30082,
+   "dec_degrees": -12.2431,
+   "magnitude": 6.5,
+   "size_arcmin": [
+    9.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M92",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Her",
+   "ra_hours": 17.28535,
+   "dec_degrees": 43.1365,
+   "magnitude": 6.52,
+   "size_arcmin": [
+    14.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 362",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Tuc",
+   "ra_hours": 1.05395,
+   "dec_degrees": -70.8482,
+   "magnitude": 6.58,
+   "size_arcmin": [
+    8.7,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M29",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cyg",
+   "ra_hours": 20.39938,
+   "dec_degrees": 38.5077,
+   "magnitude": 6.6,
+   "size_arcmin": [
+    3.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1444",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Per",
+   "ra_hours": 3.82469,
+   "dec_degrees": 52.6553,
+   "magnitude": 6.6,
+   "size_arcmin": [
+    3.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 3572",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Car",
+   "ra_hours": 11.172,
+   "dec_degrees": -60.2484,
+   "magnitude": 6.6,
+   "size_arcmin": [
+    4.08,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6169",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Nor",
+   "ra_hours": 16.56795,
+   "dec_degrees": -44.0456,
+   "magnitude": 6.6,
+   "size_arcmin": [
+    4.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1027",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cas",
+   "ra_hours": 2.70974,
+   "dec_degrees": 61.5944,
+   "magnitude": 6.7,
+   "size_arcmin": [
+    7.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1342",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Per",
+   "ra_hours": 3.52781,
+   "dec_degrees": 37.3794,
+   "magnitude": 6.7,
+   "size_arcmin": [
+    6.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2129",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Gem",
+   "ra_hours": 6.01848,
+   "dec_degrees": 23.3222,
+   "magnitude": 6.7,
+   "size_arcmin": [
+    3.9,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2343",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Mon",
+   "ra_hours": 7.13522,
+   "dec_degrees": -10.6168,
+   "magnitude": 6.7,
+   "size_arcmin": [
+    7.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2423",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Pup",
+   "ra_hours": 7.61854,
+   "dec_degrees": -13.8715,
+   "magnitude": 6.7,
+   "size_arcmin": [
+    11.7,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 3324",
+   "name": null,
+   "type": "Cluster with nebula",
+   "constellation": "Car",
+   "ra_hours": 10.62117,
+   "dec_degrees": -58.6196,
+   "magnitude": 6.7,
+   "size_arcmin": [
+    4.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6167",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Nor",
+   "ra_hours": 16.57638,
+   "dec_degrees": -49.7719,
+   "magnitude": 6.7,
+   "size_arcmin": [
+    7.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6709",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Aql",
+   "ra_hours": 18.85526,
+   "dec_degrees": 10.3187,
+   "magnitude": 6.7,
+   "size_arcmin": [
+    8.7,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 7789",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cas",
+   "ra_hours": 23.95668,
+   "dec_degrees": 56.7083,
+   "magnitude": 6.7,
+   "size_arcmin": [
+    14.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6164",
+   "name": null,
+   "type": "Nebula",
+   "constellation": "Nor",
+   "ra_hours": 16.56162,
+   "dec_degrees": -48.0801,
+   "magnitude": 6.71,
+   "size_arcmin": [
+    1.41,
+    0.6
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6165",
+   "name": null,
+   "type": "Nebula",
+   "constellation": "Nor",
+   "ra_hours": 16.56762,
+   "dec_degrees": -48.1505,
+   "magnitude": 6.71,
+   "size_arcmin": [
+    2.5,
+    0.5
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2175",
+   "name": null,
+   "type": "Cluster with nebula",
+   "constellation": "Ori",
+   "ra_hours": 6.16099,
+   "dec_degrees": 20.4876,
+   "magnitude": 6.8,
+   "size_arcmin": [
+    5.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6811",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cyg",
+   "ra_hours": 19.62164,
+   "dec_degrees": 46.3888,
+   "magnitude": 6.8,
+   "size_arcmin": [
+    7.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "IC 4651",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Ara",
+   "ra_hours": 17.41365,
+   "dec_degrees": -49.9382,
+   "magnitude": 6.9,
+   "size_arcmin": [
+    9.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M18",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Sgr",
+   "ra_hours": 18.33291,
+   "dec_degrees": -17.102,
+   "magnitude": 6.9,
+   "size_arcmin": [
+    6.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M28",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Sgr",
+   "ra_hours": 18.40914,
+   "dec_degrees": -24.8698,
+   "magnitude": 6.9,
+   "size_arcmin": [
+    5.1,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M52",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cas",
+   "ra_hours": 23.41344,
+   "dec_degrees": 61.5932,
+   "magnitude": 6.9,
+   "size_arcmin": [
+    9.9,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M67",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cnc",
+   "ra_hours": 8.85559,
+   "dec_degrees": 11.8119,
+   "magnitude": 6.9,
+   "size_arcmin": [
+    33.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1502",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cam",
+   "ra_hours": 4.13036,
+   "dec_degrees": 62.3315,
+   "magnitude": 6.9,
+   "size_arcmin": [
+    10.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2439",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Pup",
+   "ra_hours": 7.67928,
+   "dec_degrees": -31.6924,
+   "magnitude": 6.9,
+   "size_arcmin": [
+    8.7,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 4609",
+   "name": "Coalsack Cluster",
+   "type": "Open cluster",
+   "constellation": "Cru",
+   "ra_hours": 12.70467,
+   "dec_degrees": -62.9958,
+   "magnitude": 6.9,
+   "size_arcmin": [
+    5.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M81",
+   "name": "Bode's Galaxy",
+   "type": "Galaxy",
+   "constellation": "UMa",
+   "ra_hours": 9.92588,
+   "dec_degrees": 69.0653,
+   "magnitude": 6.92,
+   "size_arcmin": [
+    21.63,
+    11.25
+   ],
+   "surface_brightness": 22.78
+  },
+  {
+   "id": "NGC 5986",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Lup",
+   "ra_hours": 15.76762,
+   "dec_degrees": -37.7861,
+   "magnitude": 6.92,
+   "size_arcmin": [
+    5.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M17",
+   "name": "Checkmark Nebula",
+   "type": "Nebula",
+   "constellation": "Sgr",
+   "ra_hours": 18.34642,
+   "dec_degrees": -16.1715,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    12.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1582",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Per",
+   "ra_hours": 4.52966,
+   "dec_degrees": 43.7848,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    7.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1807",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Tau",
+   "ra_hours": 5.17917,
+   "dec_degrees": 16.5128,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    5.4,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1857",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Aur",
+   "ra_hours": 5.33488,
+   "dec_degrees": 39.3436,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    4.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1973",
+   "name": null,
+   "type": "Nebula",
+   "constellation": "Ori",
+   "ra_hours": 5.58466,
+   "dec_degrees": -4.7318,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    5.0,
+    5.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 1975",
+   "name": null,
+   "type": "Nebula",
+   "constellation": "Ori",
+   "ra_hours": 5.5883,
+   "dec_degrees": -4.6852,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    10.0,
+    5.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 225",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cas",
+   "ra_hours": 0.72677,
+   "dec_degrees": 61.7669,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    4.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 2571",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Pup",
+   "ra_hours": 8.31565,
+   "dec_degrees": -29.7493,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    7.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6960",
+   "name": "Veil Nebula",
+   "type": "Supernova remnant",
+   "constellation": "Cyg",
+   "ra_hours": 20.76616,
+   "dec_degrees": 30.5951,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    210.0,
+    160.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6992",
+   "name": "Eastern Veil",
+   "type": "Supernova remnant",
+   "constellation": "Cyg",
+   "ra_hours": 20.93863,
+   "dec_degrees": 31.7428,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    60.0,
+    8.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 6995",
+   "name": "Eastern Veil",
+   "type": "Supernova remnant",
+   "constellation": "Cyg",
+   "ra_hours": 20.95299,
+   "dec_degrees": 31.2352,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    12.0,
+    12.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "NGC 7063",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cyg",
+   "ra_hours": 21.40603,
+   "dec_degrees": 36.4875,
+   "magnitude": 7.0,
+   "size_arcmin": [
+    6.3,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M30",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Cap",
+   "ra_hours": 21.67278,
+   "dec_degrees": -23.1791,
+   "magnitude": 7.1,
+   "size_arcmin": [
+    9.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M83",
+   "name": "Southern Pinwheel Galaxy",
+   "type": "Galaxy",
+   "constellation": "Hya",
+   "ra_hours": 13.61693,
+   "dec_degrees": -29.8654,
+   "magnitude": 7.21,
+   "size_arcmin": [
+    13.61,
+    13.21
+   ],
+   "surface_brightness": 22.2
+  },
+  {
+   "id": "M80",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Sco",
+   "ra_hours": 16.28403,
+   "dec_degrees": -22.9751,
+   "magnitude": 7.3,
+   "size_arcmin": [
+    5.7,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M62",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Oph",
+   "ra_hours": 17.02017,
+   "dec_degrees": -30.1124,
+   "magnitude": 7.39,
+   "size_arcmin": [
+    7.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M103",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Cas",
+   "ra_hours": 1.55606,
+   "dec_degrees": 60.658,
+   "magnitude": 7.4,
+   "size_arcmin": [
+    4.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M27",
+   "name": "Dumbbell Nebula",
+   "type": "Planetary nebula",
+   "constellation": "Vul",
+   "ra_hours": 19.99344,
+   "dec_degrees": 22.721,
+   "magnitude": 7.4,
+   "size_arcmin": [
+    6.7,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M54",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Sgr",
+   "ra_hours": 18.91757,
+   "dec_degrees": -30.4785,
+   "magnitude": 7.7,
+   "size_arcmin": [
+    5.1,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M53",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Com",
+   "ra_hours": 13.21534,
+   "dec_degrees": 18.1691,
+   "magnitude": 7.79,
+   "size_arcmin": [
+    9.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M101",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "UMa",
+   "ra_hours": 14.05348,
+   "dec_degrees": 54.3489,
+   "magnitude": 7.9,
+   "size_arcmin": [
+    23.99,
+    23.07
+   ],
+   "surface_brightness": 23.97
+  },
+  {
+   "id": "M68",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Hya",
+   "ra_hours": 12.65778,
+   "dec_degrees": -26.743,
+   "magnitude": 7.96,
+   "size_arcmin": [
+    6.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M40",
+   "name": null,
+   "type": "Double star",
+   "constellation": "UMa",
+   "ra_hours": 12.37114,
+   "dec_degrees": 58.0844,
+   "magnitude": 8.0,
+   "size_arcmin": [
+    null,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M78",
+   "name": null,
+   "type": "Reflection nebula",
+   "constellation": "Ori",
+   "ra_hours": 5.77939,
+   "dec_degrees": 0.0793,
+   "magnitude": 8.0,
+   "size_arcmin": [
+    4.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M32",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "And",
+   "ra_hours": 0.71162,
+   "dec_degrees": 40.8653,
+   "magnitude": 8.13,
+   "size_arcmin": [
+    7.74,
+    4.86
+   ],
+   "surface_brightness": 22.17
+  },
+  {
+   "id": "M110",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "And",
+   "ra_hours": 0.6728,
+   "dec_degrees": 41.6853,
+   "magnitude": 8.15,
+   "size_arcmin": [
+    16.22,
+    9.59
+   ],
+   "surface_brightness": 23.78
+  },
+  {
+   "id": "M79",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Lep",
+   "ra_hours": 5.40294,
+   "dec_degrees": -24.5242,
+   "magnitude": 8.16,
+   "size_arcmin": [
+    7.2,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M94",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "CVn",
+   "ra_hours": 12.84807,
+   "dec_degrees": 41.1204,
+   "magnitude": 8.24,
+   "size_arcmin": [
+    7.74,
+    6.68
+   ],
+   "surface_brightness": 21.79
+  },
+  {
+   "id": "M75",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Sgr",
+   "ra_hours": 20.10134,
+   "dec_degrees": -21.9222,
+   "magnitude": 8.26,
+   "size_arcmin": [
+    3.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M49",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Vir",
+   "ra_hours": 12.49632,
+   "dec_degrees": 8.0005,
+   "magnitude": 8.28,
+   "size_arcmin": [
+    10.21,
+    8.38
+   ],
+   "surface_brightness": 23.25
+  },
+  {
+   "id": "M82",
+   "name": "Cigar Galaxy",
+   "type": "Galaxy",
+   "constellation": "UMa",
+   "ra_hours": 9.93131,
+   "dec_degrees": 69.6794,
+   "magnitude": 8.3,
+   "size_arcmin": [
+    10.99,
+    5.11
+   ],
+   "surface_brightness": 22.22
+  },
+  {
+   "id": "M69",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Sgr",
+   "ra_hours": 18.52312,
+   "dec_degrees": -32.348,
+   "magnitude": 8.31,
+   "size_arcmin": [
+    5.7,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M51",
+   "name": "Whirlpool Galaxy",
+   "type": "Galaxy",
+   "constellation": "CVn",
+   "ra_hours": 13.49798,
+   "dec_degrees": 47.1952,
+   "magnitude": 8.36,
+   "size_arcmin": [
+    13.71,
+    11.67
+   ],
+   "surface_brightness": 22.9
+  },
+  {
+   "id": "M1",
+   "name": "Crab Nebula",
+   "type": "Supernova remnant",
+   "constellation": "Tau",
+   "ra_hours": 5.57555,
+   "dec_degrees": 22.0145,
+   "magnitude": 8.4,
+   "size_arcmin": [
+    8.0,
+    4.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M56",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Lyr",
+   "ra_hours": 19.27653,
+   "dec_degrees": 30.1845,
+   "magnitude": 8.4,
+   "size_arcmin": [
+    5.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M9",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Oph",
+   "ra_hours": 17.31994,
+   "dec_degrees": -18.5162,
+   "magnitude": 8.42,
+   "size_arcmin": [
+    6.9,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M20",
+   "name": "Trifid Nebula",
+   "type": "Nebula",
+   "constellation": "Sgr",
+   "ra_hours": 18.04503,
+   "dec_degrees": -22.9719,
+   "magnitude": 8.5,
+   "size_arcmin": [
+    28.0,
+    28.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M64",
+   "name": "Black Eye Galaxy",
+   "type": "Galaxy",
+   "constellation": "Com",
+   "ra_hours": 12.94546,
+   "dec_degrees": 21.683,
+   "magnitude": 8.52,
+   "size_arcmin": [
+    10.52,
+    5.33
+   ],
+   "surface_brightness": 22.68
+  },
+  {
+   "id": "M104",
+   "name": "Sombrero Galaxy",
+   "type": "Galaxy",
+   "constellation": "Vir",
+   "ra_hours": 12.66651,
+   "dec_degrees": -11.6231,
+   "magnitude": 8.59,
+   "size_arcmin": [
+    8.45,
+    4.91
+   ],
+   "surface_brightness": 22.26
+  },
+  {
+   "id": "M63",
+   "name": "Sunflower Galaxy",
+   "type": "Galaxy",
+   "constellation": "CVn",
+   "ra_hours": 13.2637,
+   "dec_degrees": 42.0293,
+   "magnitude": 8.61,
+   "size_arcmin": [
+    11.83,
+    7.16
+   ],
+   "surface_brightness": 23.04
+  },
+  {
+   "id": "M60",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Vir",
+   "ra_hours": 12.72777,
+   "dec_degrees": 11.5527,
+   "magnitude": 8.79,
+   "size_arcmin": [
+    6.78,
+    5.45
+   ],
+   "surface_brightness": 22.81
+  },
+  {
+   "id": "M57",
+   "name": "Ring Nebula",
+   "type": "Planetary nebula",
+   "constellation": "Lyr",
+   "ra_hours": 18.89306,
+   "dec_degrees": 33.0286,
+   "magnitude": 8.8,
+   "size_arcmin": [
+    1.27,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M107",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Oph",
+   "ra_hours": 16.5422,
+   "dec_degrees": -13.0536,
+   "magnitude": 8.85,
+   "size_arcmin": [
+    7.8,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M86",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Vir",
+   "ra_hours": 12.43659,
+   "dec_degrees": 12.9462,
+   "magnitude": 8.86,
+   "size_arcmin": [
+    11.53,
+    8.43
+   ],
+   "surface_brightness": 23.9
+  },
+  {
+   "id": "M26",
+   "name": null,
+   "type": "Open cluster",
+   "constellation": "Sct",
+   "ra_hours": 18.75518,
+   "dec_degrees": -9.3836,
+   "magnitude": 8.87,
+   "size_arcmin": [
+    6.0,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M73",
+   "name": null,
+   "type": "Star group",
+   "constellation": "Aqr",
+   "ra_hours": 20.98221,
+   "dec_degrees": -12.6355,
+   "magnitude": 8.9,
+   "size_arcmin": [
+    null,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M66",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Leo",
+   "ra_hours": 11.33749,
+   "dec_degrees": 12.9915,
+   "magnitude": 8.92,
+   "size_arcmin": [
+    10.28,
+    4.61
+   ],
+   "surface_brightness": 22.96
+  },
+  {
+   "id": "M72",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Aqr",
+   "ra_hours": 20.89109,
+   "dec_degrees": -12.5371,
+   "magnitude": 8.96,
+   "size_arcmin": [
+    4.5,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M43",
+   "name": "Mairan's Nebula",
+   "type": "Emission nebula",
+   "constellation": "Ori",
+   "ra_hours": 5.59205,
+   "dec_degrees": -5.2675,
+   "magnitude": 9.0,
+   "size_arcmin": [
+    20.0,
+    15.0
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M87",
+   "name": "Virgo Galaxy",
+   "type": "Galaxy",
+   "constellation": "Vir",
+   "ra_hours": 12.51373,
+   "dec_degrees": 12.3911,
+   "magnitude": 9.0,
+   "size_arcmin": [
+    7.11,
+    6.67
+   ],
+   "surface_brightness": 22.79
+  },
+  {
+   "id": "M85",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Com",
+   "ra_hours": 12.42336,
+   "dec_degrees": 18.1915,
+   "magnitude": 9.05,
+   "size_arcmin": [
+    6.95,
+    5.35
+   ],
+   "surface_brightness": 22.87
+  },
+  {
+   "id": "M70",
+   "name": null,
+   "type": "Globular cluster",
+   "constellation": "Sgr",
+   "ra_hours": 18.72018,
+   "dec_degrees": -32.2919,
+   "magnitude": 9.06,
+   "size_arcmin": [
+    6.6,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M96",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Leo",
+   "ra_hours": 10.77937,
+   "dec_degrees": 11.8199,
+   "magnitude": 9.21,
+   "size_arcmin": [
+    8.26,
+    5.51
+   ],
+   "surface_brightness": 23.14
+  },
+  {
+   "id": "M105",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Leo",
+   "ra_hours": 10.79711,
+   "dec_degrees": 12.5816,
+   "magnitude": 9.27,
+   "size_arcmin": [
+    4.89,
+    4.25
+   ],
+   "surface_brightness": 22.54
+  },
+  {
+   "id": "M106",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "CVn",
+   "ra_hours": 12.31597,
+   "dec_degrees": 47.304,
+   "magnitude": 9.29,
+   "size_arcmin": [
+    16.98,
+    7.24
+   ],
+   "surface_brightness": 23.36
+  },
+  {
+   "id": "M77",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Cet",
+   "ra_hours": 2.71131,
+   "dec_degrees": -0.0133,
+   "magnitude": 9.29,
+   "size_arcmin": [
+    6.11,
+    5.61
+   ],
+   "surface_brightness": 22.35
+  },
+  {
+   "id": "M74",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Psc",
+   "ra_hours": 1.6116,
+   "dec_degrees": 15.7837,
+   "magnitude": 9.31,
+   "size_arcmin": [
+    9.89,
+    9.33
+   ],
+   "surface_brightness": 23.37
+  },
+  {
+   "id": "M65",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Leo",
+   "ra_hours": 11.31553,
+   "dec_degrees": 13.0924,
+   "magnitude": 9.32,
+   "size_arcmin": [
+    7.64,
+    1.97
+   ],
+   "surface_brightness": 22.73
+  },
+  {
+   "id": "M100",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Com",
+   "ra_hours": 12.3819,
+   "dec_degrees": 15.8218,
+   "magnitude": 9.47,
+   "size_arcmin": [
+    6.1,
+    5.62
+   ],
+   "surface_brightness": 22.61
+  },
+  {
+   "id": "M90",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Vir",
+   "ra_hours": 12.61383,
+   "dec_degrees": 13.1629,
+   "magnitude": 9.54,
+   "size_arcmin": [
+    9.12,
+    3.82
+   ],
+   "surface_brightness": 23.16
+  },
+  {
+   "id": "M59",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Vir",
+   "ra_hours": 12.70062,
+   "dec_degrees": 11.647,
+   "magnitude": 9.56,
+   "size_arcmin": [
+    4.55,
+    3.21
+   ],
+   "surface_brightness": 22.71
+  },
+  {
+   "id": "M95",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Leo",
+   "ra_hours": 10.73269,
+   "dec_degrees": 11.7038,
+   "magnitude": 9.77,
+   "size_arcmin": [
+    7.23,
+    4.45
+   ],
+   "surface_brightness": 23.26
+  },
+  {
+   "id": "M84",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Vir",
+   "ra_hours": 12.41771,
+   "dec_degrees": 12.887,
+   "magnitude": 9.79,
+   "size_arcmin": [
+    7.41,
+    6.44
+   ],
+   "surface_brightness": 23.23
+  },
+  {
+   "id": "M99",
+   "name": "Coma Pinwheel",
+   "type": "Galaxy",
+   "constellation": "Com",
+   "ra_hours": 12.31378,
+   "dec_degrees": 14.4165,
+   "magnitude": 9.84,
+   "size_arcmin": [
+    5.04,
+    4.74
+   ],
+   "surface_brightness": 22.6
+  },
+  {
+   "id": "M109",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "UMa",
+   "ra_hours": 11.95999,
+   "dec_degrees": 53.3745,
+   "magnitude": 9.88,
+   "size_arcmin": [
+    8.07,
+    5.64
+   ],
+   "surface_brightness": 23.45
+  },
+  {
+   "id": "M97",
+   "name": "Owl Nebula",
+   "type": "Planetary nebula",
+   "constellation": "UMa",
+   "ra_hours": 11.24659,
+   "dec_degrees": 55.019,
+   "magnitude": 9.9,
+   "size_arcmin": [
+    3.58,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M108",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "UMa",
+   "ra_hours": 11.19194,
+   "dec_degrees": 55.6741,
+   "magnitude": 10.05,
+   "size_arcmin": [
+    3.98,
+    1.66
+   ],
+   "surface_brightness": 21.7
+  },
+  {
+   "id": "M89",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Vir",
+   "ra_hours": 12.59439,
+   "dec_degrees": 12.5563,
+   "magnitude": 10.08,
+   "size_arcmin": [
+    8.13,
+    8.0
+   ],
+   "surface_brightness": 24.11
+  },
+  {
+   "id": "M76",
+   "name": "Barbell Nebula",
+   "type": "Planetary nebula",
+   "constellation": "Per",
+   "ra_hours": 1.70547,
+   "dec_degrees": 51.5755,
+   "magnitude": 10.1,
+   "size_arcmin": [
+    1.12,
+    null
+   ],
+   "surface_brightness": null
+  },
+  {
+   "id": "M61",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Vir",
+   "ra_hours": 12.36525,
+   "dec_degrees": 4.4736,
+   "magnitude": 10.25,
+   "size_arcmin": [
+    6.89,
+    6.56
+   ],
+   "surface_brightness": 23.05
+  },
+  {
+   "id": "M58",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Vir",
+   "ra_hours": 12.62876,
+   "dec_degrees": 11.8182,
+   "magnitude": 10.3,
+   "size_arcmin": [
+    5.01,
+    3.84
+   ],
+   "surface_brightness": 22.49
+  },
+  {
+   "id": "M88",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Com",
+   "ra_hours": 12.5331,
+   "dec_degrees": 14.4204,
+   "magnitude": 10.33,
+   "size_arcmin": [
+    8.65,
+    4.38
+   ],
+   "surface_brightness": 23.17
+  },
+  {
+   "id": "M98",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Com",
+   "ra_hours": 12.23008,
+   "dec_degrees": 14.9003,
+   "magnitude": 10.84,
+   "size_arcmin": [
+    11.04,
+    2.66
+   ],
+   "surface_brightness": 23.89
+  },
+  {
+   "id": "M91",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Com",
+   "ra_hours": 12.59068,
+   "dec_degrees": 14.4963,
+   "magnitude": 10.96,
+   "size_arcmin": [
+    5.55,
+    4.52
+   ],
+   "surface_brightness": 23.24
+  }
+ ]
+}
