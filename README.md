@@ -27,12 +27,14 @@ pytest
 - `noxorbis/sky.py`: where everything is in the sky (Skyfield + JPL DE421)
 - `noxorbis/ranking.py`: the visibility model that scores and ranks targets
 - `noxorbis/lightpollution.py`: sky brightness at a location (Light Pollution Atlas)
+- `noxorbis/darksites.py`: search for a darker sky within driving distance
 - `noxorbis/weather.py`: cloud forecast (Open-Meteo)
 - `noxorbis/geocode.py`: place-name and timezone lookup (Open-Meteo)
 - `noxorbis/net.py`: shared HTTP helper
 - `noxorbis/catalog.py`, `noxorbis/data/deepsky.json`: the deep-sky catalog
 - `scripts/build_catalog.py`: regenerates the catalog from OpenNGC
-- `templates/`, `static/`: the pages and their stylesheet
+- `templates/`, `static/`: the pages, their stylesheet, and the script behind
+  "Use my location"
 - `tests/`: pytest suite
 
 Light pollution tiles are downloaded on first use and kept in `.cache/`
@@ -47,4 +49,5 @@ Light pollution tiles are downloaded on first use and kept in `.cache/`
 - Sky brightness from David Lorenz's
   [Light Pollution Atlas](https://djlorenz.github.io/astronomy/lp/). The atlas
   gives modelled brightness at the zenith, which is not the Bortle scale.
-- Weather forecast and place lookup by [Open-Meteo](https://open-meteo.com/).
+- Weather forecast, elevation and place lookup by
+  [Open-Meteo](https://open-meteo.com/).

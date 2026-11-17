@@ -1,10 +1,15 @@
 <form class="search" action="{{ url_for('night') }}" method="get">
-    <label class="field field-location">
-        <span>Location</span>
-        <input type="text" name="location" value="{{ location or '' }}"
-               placeholder="City, or latitude, longitude" autocomplete="off" required
-               {% if autofocus %}autofocus{% endif %}>
-    </label>
+    <div class="field field-location">
+        <label for="location">Location</label>
+        <div class="location-row">
+            <input type="text" id="location" name="location" value="{{ location or '' }}"
+                   placeholder="City, or latitude, longitude" autocomplete="off" required
+                   {% if autofocus %}autofocus{% endif %}>
+            <button type="button" class="secondary" id="locate" hidden
+                    title="Use this device's location">Use my location</button>
+        </div>
+        <p class="field-message" id="locate-message" role="status" hidden></p>
+    </div>
     <label class="field">
         <span>Night of</span>
         <input type="date" name="date" value="{{ today }}" min="1900-01-01" max="2050-12-31" required>
@@ -20,9 +25,19 @@
     <label class="field">
         <span>Sky</span>
         <select name="sky">
-            <option value="auto" {% if sky_choice == "auto" %}selected{% endif %}>Look it up for me</option>
+            <option value="auto" {% if sky_choice == "auto" %}selected{% endif %}>Look it up</option>
             {% for key, (label, magnitude) in sky_presets.items() %}
             <option value="{{ key }}" {% if key == sky_choice %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label class="field">
+        <span>Willing to travel</span>
+        <select name="travel">
+            {% for miles in travel_choices %}
+            <option value="{{ miles }}" {% if miles == travel %}selected{% endif %}>
+                {{ "Staying put" if miles == 0 else "Up to %d miles" | format(miles) }}
+            </option>
             {% endfor %}
         </select>
     </label>

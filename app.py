@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import numpy as np
 from flask import Flask, render_template, request
 
-from noxorbis import geocode, lightpollution, ranking, sky, weather
+from noxorbis import darksites, geocode, lightpollution, ranking, sky, weather
 
 app = Flask(__name__)
 
@@ -23,6 +23,11 @@ SKY_PRESETS = {
 }
 # Assumed when the atlas can't be consulted and the user hasn't chosen.
 FALLBACK_SKY = "suburb"
+
+# Choices for the "Willing to travel" menu, in miles (0 = stay put).
+TRAVEL_CHOICES = [0, 25, 50, 100, 150]
+
+RATING_ORDER = ["Challenging", "Visible", "Easy"]
 
 
 @app.template_filter("clock")
@@ -42,13 +47,17 @@ def longdate(day):
 @app.context_processor
 def form_choices():
     """Make the menu options available to every template."""
-    return {"equipment_choices": ranking.EQUIPMENT, "sky_presets": SKY_PRESETS}
+    return {
+        "equipment_choices": ranking.EQUIPMENT,
+        "sky_presets": SKY_PRESETS,
+        "travel_choices": TRAVEL_CHOICES,
+    }
 
 
 @app.route("/")
 def index():
     return render_template(
-        "index.html", today=date.today().isoformat(), equipment="eye", sky_choice="auto"
+        "index.html", today=date.today().isoformat(), equipment="eye", sky_choice="auto", travel=0
     )
 
 
@@ -63,6 +72,9 @@ def night():
         equipment_key = "eye"
     if sky_choice not in SKY_PRESETS:
         sky_choice = "auto"
+    travel = request.args.get("travel", 0, type=int)
+    if travel not in TRAVEL_CHOICES:
+        travel = 0
 
     def fail(message, status=400):
         return (
@@ -73,6 +85,7 @@ def night():
                 today=date_text or date.today().isoformat(),
                 equipment=equipment_key,
                 sky_choice=sky_choice,
+                travel=travel,
             ),
             status,
         )
@@ -134,6 +147,10 @@ def night():
     cloud_cover = _cloud_cover(the_night, notices)
     result = ranking.rank(the_night, equipment, sky_brightness.ratio, cloud_cover)
 
+    darker = None
+    if travel:
+        darker = _darker_sky(place, the_night, equipment, sky_brightness, result, travel, notices)
+
     def link_for(target_date, target_place=place):
         """Query parameters for these settings on another night or place."""
         return {
@@ -144,6 +161,7 @@ def night():
             "date": target_date.isoformat(),
             "equipment": equipment_key,
             "sky": sky_choice,
+            "travel": travel,
         }
 
     return render_template(
@@ -162,6 +180,8 @@ def night():
         today=night_date.isoformat(),
         equipment=equipment_key,
         sky_choice=sky_choice,
+        travel=travel,
+        darker=darker,
     )
 
 
@@ -190,6 +210,45 @@ def _sky_brightness(place, sky_choice, notices):
     return lightpollution.SkyBrightness(
         ratio=lightpollution.magnitude_to_ratio(magnitude), source=f"{label} (assumed)"
     )
+
+
+def _darker_sky(place, home_night, equipment, home_sky, home_result, miles, notices):
+    """What a trip to the darkest sky within `miles` would add.
+
+    Returns None if the search can't be done, otherwise a dict for the page:
+    the site (or None if nowhere nearby is darker), the objects that become
+    visible there, and how many already-visible ones get easier.
+    """
+    try:
+        site = darksites.find(
+            place.latitude, place.longitude, miles * darksites.KM_PER_MILE, home_sky.ratio
+        )
+    except darksites.DarkSiteError:
+        notices.append("The search for darker skies nearby couldn't be completed. Try again shortly.")
+        return None
+    if site is None:
+        return {"site": None, "miles": miles}
+
+    night_there = sky.observe_night(
+        site.latitude, site.longitude, home_night.date, home_night.timezone
+    )
+    result_there = ranking.rank(
+        night_there, equipment, site.brightness.ratio, _cloud_cover(night_there, [])
+    )
+
+    at_home = {s.id: s for s in home_result.sightings}
+    return {
+        "site": site,
+        "miles": miles,
+        "new": [s for s in result_there.sightings if s.id not in at_home],
+        "easier": sum(
+            1
+            for s in result_there.sightings
+            if s.id in at_home
+            and RATING_ORDER.index(s.rating) > RATING_ORDER.index(at_home[s.id].rating)
+        ),
+        "has_forecast": any(s.cloud_cover is not None for s in result_there.sightings),
+    }
 
 
 def _cloud_cover(the_night, notices):

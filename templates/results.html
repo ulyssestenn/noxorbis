@@ -6,6 +6,44 @@
     {%- if value is none -%}–{%- else -%}{{ ("%.1f" | format(value)) | replace("-", "−") }}{%- endif -%}
 {% endmacro %}
 
+{% macro sightings_table(sightings) %}
+    <table class="sightings">
+        <thead>
+            <tr>
+                <th scope="col" class="number">#</th>
+                <th scope="col">Object</th>
+                <th scope="col">Rating</th>
+                <th scope="col" class="number" title="0 to 100: how easy it is to see at its best moment, clouds included">Score</th>
+                <th scope="col" class="number" title="Apparent magnitude: lower numbers are brighter">Mag</th>
+                <th scope="col">Best at</th>
+                <th scope="col">Look</th>
+                <th scope="col">Visible</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sightings %}
+            <tr>
+                <td class="number rank">{{ loop.index }}</td>
+                <th scope="row">
+                    <span class="object-id">{{ s.id }}</span>
+                    {% if s.name %}<span class="object-name">{{ s.name }}</span>{% endif %}
+                    <span class="object-kind">
+                        {% if s.details.phase %}{{ s.details.phase }}, {{ (s.details.illumination * 100) | round | int }}% lit,{% else %}{{ s.kind }}{% endif %}
+                        in {{ s.constellation }}
+                    </span>
+                </th>
+                <td data-label="Rating"><span class="rating rating-{{ s.rating | lower }}">{{ s.rating }}</span></td>
+                <td data-label="Score" class="number">{{ s.score }}</td>
+                <td data-label="Magnitude" class="number">{{ magnitude(s.magnitude) }}</td>
+                <td data-label="Best at">{{ s.best_time | clock }}</td>
+                <td data-label="Look">{{ s.best_altitude | round | int }}° up, {{ s.best_direction }}</td>
+                <td data-label="Visible">{{ s.visible_from | clock }} – {{ s.visible_until | clock }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endmacro %}
+
 {% block main %}
 {% include "_search_form.html" %}
 
@@ -111,45 +149,59 @@
     </p>
 
     {% if result.sightings %}
-    <table class="sightings">
-        <thead>
-            <tr>
-                <th scope="col" class="number">#</th>
-                <th scope="col">Object</th>
-                <th scope="col">Rating</th>
-                <th scope="col" class="number" title="0 to 100: how easy it is to see at its best moment, clouds included">Score</th>
-                <th scope="col" class="number" title="Apparent magnitude: lower numbers are brighter">Mag</th>
-                <th scope="col">Best at</th>
-                <th scope="col">Look</th>
-                <th scope="col">Visible</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for s in result.sightings %}
-            <tr>
-                <td class="number rank">{{ loop.index }}</td>
-                <th scope="row">
-                    <span class="object-id">{{ s.id }}</span>
-                    {% if s.name %}<span class="object-name">{{ s.name }}</span>{% endif %}
-                    <span class="object-kind">
-                        {% if s.details.phase %}{{ s.details.phase }}, {{ (s.details.illumination * 100) | round | int }}% lit,{% else %}{{ s.kind }}{% endif %}
-                        in {{ s.constellation }}
-                    </span>
-                </th>
-                <td data-label="Rating"><span class="rating rating-{{ s.rating | lower }}">{{ s.rating }}</span></td>
-                <td data-label="Score" class="number">{{ s.score }}</td>
-                <td data-label="Magnitude" class="number">{{ magnitude(s.magnitude) }}</td>
-                <td data-label="Best at">{{ s.best_time | clock }}</td>
-                <td data-label="Look">{{ s.best_altitude | round | int }}° up, {{ s.best_direction }}</td>
-                <td data-label="Visible">{{ s.visible_from | clock }} – {{ s.visible_until | clock }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    {{ sightings_table(result.sightings) }}
     {% else %}
     <p class="empty">Nothing is within reach of this equipment on this night.</p>
     {% endif %}
 </section>
+
+{% if darker %}
+<section class="darker">
+    <h2>With a darker sky</h2>
+    {% if darker.site %}
+    {% set site = darker.site %}
+    <p class="darker-summary">
+        About <strong>{{ site.distance_miles | round | int }} miles {{ site.direction }}</strong>
+        of here the sky darkens to
+        <strong>{{ "%.1f" | format(site.brightness.magnitude) }} mag/arcsec²</strong>
+        ({{ site.brightness.description | lower }}), against
+        {{ "%.1f" | format(sky_brightness.magnitude) }} where you are.
+        <span class="darker-where">
+            {{ "%.3f" | format(site.latitude | abs) }}° {{ "N" if site.latitude >= 0 else "S" }},
+            {{ "%.3f" | format(site.longitude | abs) }}° {{ "E" if site.longitude >= 0 else "W" }}
+            ·
+            <a href="https://www.openstreetmap.org/?mlat={{ '%.4f' | format(site.latitude) }}&amp;mlon={{ '%.4f' | format(site.longitude) }}#map=10/{{ '%.4f' | format(site.latitude) }}/{{ '%.4f' | format(site.longitude) }}"
+               target="_blank" rel="noopener">See it on a map</a>
+        </span>
+    </p>
+    <p class="section-note">
+        This is the darkest sky within {{ darker.miles }} miles according to the
+        atlas, not a recommended observing site: check the map for somewhere
+        you can legally and safely stop.
+        {% if darker.has_forecast %}Scores use the cloud forecast for that spot.{% endif %}
+    </p>
+
+    {% if darker.new %}
+    <h3>
+        {{ darker.new | length }} more object{{ "s" if darker.new | length != 1 }} you could see there
+        {%- if darker.easier %}, and {{ darker.easier }} from your list would be easier{% endif %}
+    </h3>
+    {{ sightings_table(darker.new) }}
+    {% else %}
+    <p class="empty">
+        Nothing new comes within reach of {{ equipment_used.assumed }} there{% if darker.easier %},
+        though {{ darker.easier }} object{{ "s" if darker.easier != 1 }} from your list would be easier{% endif %}.
+    </p>
+    {% endif %}
+
+    {% else %}
+    <p class="empty">
+        There's no meaningfully darker sky on land within {{ darker.miles }} miles.
+        {% if sky_brightness.ratio < 0.58 %}Yours is already about as dark as it gets.{% endif %}
+    </p>
+    {% endif %}
+</section>
+{% endif %}
 
 <details class="explainer">
     <summary>How the ranking works</summary>
@@ -163,15 +215,16 @@
         <li><strong>Equipment.</strong> Binoculars and telescopes gather more light than the eye, which reveals fainter objects.</li>
         <li><strong>Altitude.</strong> Objects near the horizon are dimmed by the extra air their light crosses.</li>
         <li><strong>Size.</strong> A galaxy's light is spread over an area, so it is harder to see than a star of the same magnitude.</li>
-        <li><strong>Clouds.</strong> For the next 7 nights, the score is scaled by how much of the sky is forecast to be clear at that hour.</li>
+        <li><strong>Clouds.</strong> For the next 7 nights, the score is scaled by how much of the sky is forecast to be clear at that hour. Further ahead there is no forecast, so the ranking assumes a clear sky.</li>
     </ul>
     <p>
-        The score is taken at each object's best moment. <em>Easy</em> means
-        obvious, <em>Visible</em> means it should be there once you find the
-        spot, and <em>Challenging</em> means at the limit: use averted vision
-        and let your eyes adapt for 20 minutes. Ratings assume a clear sky;
-        the score includes the cloud forecast. These are estimates, and real
-        skies vary.
+        The score is taken at each object's best moment of the night.
+        <em>Easy</em> means obvious, <em>Visible</em> means it should be there
+        once you find the spot, and <em>Challenging</em> means at the limit:
+        use averted vision and let your eyes adapt for 20 minutes. The rating
+        says how easy the object is at that moment through a gap in the
+        clouds; the score also counts how likely the gap is. These are
+        estimates, and real skies vary.
     </p>
 </details>
 {% endblock %}

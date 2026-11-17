@@ -6,7 +6,7 @@ import pytest
 
 import app as app_module
 from app import app
-from noxorbis import geocode, lightpollution, weather
+from noxorbis import darksites, geocode, lightpollution, weather
 
 BOSTON = geocode.Place("Boston, Massachusetts, United States", 42.3601, -71.0589, "America/New_York")
 BOSTON_UK = geocode.Place("Boston, England, United Kingdom", 52.9769, -0.0266, "Europe/London")
@@ -46,9 +46,9 @@ def page(client, url):
 def test_home_page_has_the_search_form(client):
     status, html = page(client, "/")
     assert status == 200
-    for field in ('name="location"', 'name="date"', 'name="equipment"', 'name="sky"'):
+    for field in ('name="location"', 'name="date"', 'name="equipment"', 'name="sky"', 'name="travel"'):
         assert field in html
-    for option in ("Naked eye", "Binoculars", "Telescope", "Look it up for me", "City centre"):
+    for option in ("Naked eye", "Binoculars", "Telescope", "Look it up", "City centre"):
         assert option in html
 
 
@@ -182,7 +182,89 @@ def test_links_carry_the_settings_to_other_nights(client):
     assert status == 200
     assert "Omega Centauri" in html
     for night_date in ("2026-05-14", "2026-05-16"):
-        assert f"date={night_date}&amp;equipment=binoculars&amp;sky=rural" in html
+        assert f"date={night_date}&amp;equipment=binoculars&amp;sky=rural&amp;travel=0" in html
+
+
+# --- Darker skies nearby ---------------------------------------------------------
+
+
+def dark_site(latitude=42.77, longitude=-72.76, ratio=0.45):
+    return darksites.DarkSite(
+        latitude=latitude,
+        longitude=longitude,
+        brightness=lightpollution.SkyBrightness(ratio=ratio, source="Light Pollution Atlas 2025"),
+        distance_km=146.0,
+        direction="WNW",
+    )
+
+
+def test_staying_put_does_not_search_for_darker_skies(client, monkeypatch):
+    def must_not_be_called(*args):
+        raise AssertionError("no search should be made")
+
+    monkeypatch.setattr(darksites, "find", must_not_be_called)
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15")
+    assert "With a darker sky" not in html
+
+
+def test_darker_site_lists_what_it_would_add(client, monkeypatch):
+    searches = []
+
+    def find(latitude, longitude, radius_km, home_ratio):
+        searches.append((radius_km, home_ratio))
+        return dark_site()
+
+    monkeypatch.setattr(darksites, "find", find)
+    status, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=100")
+    assert status == 200
+    assert searches == [(pytest.approx(160.9, abs=0.1), 9.0)]
+
+    home, there = html.split("With a darker sky")
+    assert "91 miles WNW" in there
+    assert "21.6 mag/arcsec²" in there
+    assert "mlat=42.7700&amp;mlon=-72.7600" in there        # the map link
+    # The Orion Nebula is beyond the naked eye from the suburbs, but not from there.
+    assert "Great Orion Nebula" not in home
+    assert "Great Orion Nebula" in there
+    # Nothing is listed twice.
+    assert "Jupiter" in home and "Jupiter" not in there.split("How the ranking works")[0]
+    assert 'value="100" selected' in html
+
+
+def test_no_darker_site_in_range(client, monkeypatch):
+    monkeypatch.setattr(darksites, "find", lambda *args: None)
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=25")
+    assert "no meaningfully darker sky on land within 25 miles" in html
+
+
+def test_darker_site_search_failure_is_not_fatal(client, monkeypatch):
+    def broken(*args):
+        raise darksites.DarkSiteError("down")
+
+    monkeypatch.setattr(darksites, "find", broken)
+    status, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=50")
+    assert status == 200
+    assert "darker skies nearby couldn&#39;t be completed" in html
+    assert "Jupiter" in html
+
+
+def test_made_up_travel_distance_is_ignored(client, monkeypatch):
+    monkeypatch.setattr(darksites, "find", lambda *args: dark_site())
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=99999")
+    assert "With a darker sky" not in html
+
+
+def test_use_my_location_link_works(client):
+    # What static/app.js navigates to after the browser reports a position.
+    status, html = page(
+        client,
+        "/sky?date=2026-01-15&equipment=binoculars&sky=auto&travel=0"
+        "&lat=42.3601&lon=-71.0589&name=My+location&tz=America/New_York",
+    )
+    assert status == 200
+    assert "<h1>My location</h1>" in html
+    assert "America/New York" in html
+    assert 'id="locate"' in html
 
 
 def test_missing_location_is_an_error(client):

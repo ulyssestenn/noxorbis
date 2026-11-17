@@ -34,6 +34,8 @@ TILE_POINTS = 600            # points along each side of a tile
 SOUTH_EDGE = -65.0           # the atlas starts at 65 S ...
 TILE_ROWS = 28               # ... and has 28 rows of tiles, ending at 75 N
 
+KM_PER_DEGREE = 111.2        # of latitude
+
 # The brightness of a sky with no artificial light, in mag/arcsec^2.  This is
 # the value the atlas itself uses to turn ratios into magnitudes.
 NATURAL_SKY = 22.0
@@ -130,7 +132,39 @@ def _grid_position(latitude, longitude):
     return tile_x, tile_y, min(column, TILE_POINTS - 1), min(row, TILE_POINTS - 1)
 
 
-@lru_cache(maxsize=8)
+def grid_around(latitude, longitude, radius_km):
+    """The atlas around a point, for searching the neighbourhood.
+
+    Yields (latitudes, longitudes, ratios) for each tile that comes within
+    `radius_km` of the point, cropped to the square that just contains the
+    circle.  `latitudes` and `longitudes` are 1-D arrays giving the position
+    of each row and column of the 2-D `ratios` array.
+    """
+    reach_lat = radius_km / KM_PER_DEGREE
+    reach_lon = min(180.0, reach_lat / max(0.05, math.cos(math.radians(latitude))))
+    offsets = (np.arange(TILE_POINTS) + 0.5) / POINTS_PER_DEGREE
+
+    south = max(1, int((latitude - reach_lat - SOUTH_EDGE) // TILE_DEGREES) + 1)
+    north = min(TILE_ROWS, int((latitude + reach_lat - SOUTH_EDGE) // TILE_DEGREES) + 1)
+    west = math.floor((longitude - reach_lon + 180.0) / TILE_DEGREES)
+    east = math.floor((longitude + reach_lon + 180.0) / TILE_DEGREES)
+    tiles_around_the_world = int(360 / TILE_DEGREES)
+
+    for tile_y in range(south, north + 1):
+        latitudes = SOUTH_EDGE + TILE_DEGREES * (tile_y - 1) + offsets
+        rows = np.abs(latitudes - latitude) <= reach_lat
+        for step in range(west, min(east, west + tiles_around_the_world - 1) + 1):
+            tile_x = step % tiles_around_the_world + 1
+            longitudes = -180.0 + TILE_DEGREES * (tile_x - 1) + offsets
+            # Difference in longitude the short way round the globe.
+            apart = (longitudes - longitude + 180.0) % 360.0 - 180.0
+            columns = np.abs(apart) <= reach_lon
+            if rows.any() and columns.any():
+                ratios = _load_tile(tile_x, tile_y)
+                yield latitudes[rows], longitudes[columns], ratios[rows][:, columns]
+
+
+@lru_cache(maxsize=16)
 def _load_tile(tile_x, tile_y):
     """One tile as a 600 x 600 array of artificial/natural brightness ratios.
 
