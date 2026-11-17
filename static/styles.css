@@ -318,10 +318,26 @@ button:disabled {
 
 /* Cloud timeline: one cell per hour of the night, whiter means cloudier. */
 
+.clouds {
+    margin: -0.25rem 0 1.5rem;
+}
+
+.cloud-caption {
+    margin: 0 0 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.cloud-caption span {
+    letter-spacing: normal;
+    text-transform: none;
+}
+
 .cloud-timeline {
     display: flex;
     gap: 3px;
-    margin: -0.25rem 0 1.5rem;
 }
 
 .cloud-hour {

@@ -123,6 +123,7 @@ def test_forecast_is_used_for_nights_in_the_coming_week(client):
     assert "Mostly clear" in html
     assert "20% cover on average" in html
     assert "cloud-timeline" in html
+    assert "Cloud cover by hour" in html
 
 
 def test_no_forecast_for_nights_further_away(client, monkeypatch):
@@ -135,6 +136,7 @@ def test_no_forecast_for_nights_further_away(client, monkeypatch):
         assert status == 200
         assert "No forecast" in html
         assert "cloud-timeline" not in html
+        assert "Cloud cover by hour" not in html
 
 
 def test_forecast_failure_is_reported_but_not_fatal(client, monkeypatch):

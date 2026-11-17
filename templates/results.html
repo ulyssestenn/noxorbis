@@ -113,14 +113,17 @@
 </section>
 
 {% if clouds and clouds.hours %}
-<section class="cloud-timeline" aria-label="Cloud cover through the night">
-    {% for moment, cover in clouds.hours %}
-    <div class="cloud-hour" style="--cover: {{ '%.2f' | format(cover) }}"
-         title="{{ moment | clock }}: {{ (cover * 100) | round | int }}% cloud">
-        <span class="cloud-percent">{{ (cover * 100) | round | int }}%</span>
-        <span class="cloud-time">{{ moment.strftime("%I").lstrip("0") }}{{ moment.strftime("%p") | lower }}</span>
+<section class="clouds" aria-label="Cloud cover through the night">
+    <p class="cloud-caption">Cloud cover by hour <span>· whiter means cloudier</span></p>
+    <div class="cloud-timeline">
+        {% for moment, cover in clouds.hours %}
+        <div class="cloud-hour" style="--cover: {{ '%.2f' | format(cover) }}"
+             title="{{ moment | clock }}: {{ (cover * 100) | round | int }}% cloud">
+            <span class="cloud-percent">{{ (cover * 100) | round | int }}%</span>
+            <span class="cloud-time">{{ moment.strftime("%I").lstrip("0") }}{{ moment.strftime("%p") | lower }}</span>
+        </div>
+        {% endfor %}
     </div>
-    {% endfor %}
 </section>
 {% endif %}
 
