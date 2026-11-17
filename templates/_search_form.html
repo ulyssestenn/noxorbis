@@ -9,5 +9,22 @@
         <span>Night of</span>
         <input type="date" name="date" value="{{ today }}" min="1900-01-01" max="2050-12-31" required>
     </label>
+    <label class="field">
+        <span>Observing with</span>
+        <select name="equipment">
+            {% for key, item in equipment_choices.items() %}
+            <option value="{{ key }}" {% if key == equipment %}selected{% endif %}>{{ item.label }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label class="field">
+        <span>Sky</span>
+        <select name="sky">
+            <option value="auto" {% if sky_choice == "auto" %}selected{% endif %}>Look it up for me</option>
+            {% for key, (label, magnitude) in sky_presets.items() %}
+            <option value="{{ key }}" {% if key == sky_choice %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </label>
     <button type="submit">Show the sky</button>
 </form>

@@ -1,24 +1,21 @@
-"""Work out what is up in the sky on a given night.
+"""Where everything is in the sky on a given night.
 
-Everything here is pure calculation: give `night_report` a place and a date
+Everything here is pure geometry: give `observe_night` a place and a date
 and it answers from the bundled ephemeris and catalog, without touching the
-network.
+network.  Deciding which of the objects are actually worth looking at is the
+job of ranking.py.
 
 How it works
 ------------
 The night belonging to a calendar date runs from that date's evening to the
 next morning, so the calculation samples the 24 hours from local noon to
-local noon in STEP_MINUTES steps.  For each sample it knows the altitude of
-the Sun, which tells it when the sky is dark, and the altitude of every
-candidate object.  An object makes the list if it is at least a minimum
-altitude above the horizon at some moment while the sky is dark enough for
-it.
-
-Two kinds of "dark enough" are used.  The Moon and planets are bright, so
-they count as soon as civil twilight ends (Sun 6 degrees down); Mercury and
-Venus are never seen any other way.  Deep-sky objects need real darkness, so
-they wait for astronomical twilight to end (Sun 18 degrees down), or the
-darkest twilight the date offers at high latitudes in summer.
+local noon in STEP_MINUTES steps.  For each sample it works out the altitude
+of the Sun (which says how dark the sky is), the position of the Moon (which
+says how much moonlight there is and where), and the altitude and azimuth of
+every candidate object.  An object is kept as a target if it is at least a
+minimum altitude above the horizon at some moment after the end of civil
+twilight (Sun 6 degrees down), the earliest that anything but the Moon and
+Venus can be picked out.
 """
 
 import math
@@ -44,8 +41,8 @@ CIVIL = -6.0
 NAUTICAL = -12.0
 ASTRONOMICAL = -18.0
 
-# How high an object has to climb to be worth listing.  Planets get a lower
-# bar because Mercury and Venus only ever appear low in the twilight.
+# How high an object has to climb to be worth trying for.  Planets get a
+# lower bar because Mercury and Venus only ever appear low in the twilight.
 PLANET_MIN_ALTITUDE = 5.0
 DEEP_SKY_MIN_ALTITUDE = 10.0
 
@@ -86,39 +83,46 @@ _constellation_at = load_constellation_map()
 
 
 @dataclass
-class Sighting:
-    """One object that can be seen on the night in question."""
+class Target:
+    """One object that is above the horizon at some point in the night."""
 
-    id: str                # "M31", "Jupiter"
-    name: str | None       # common name, if it has one: "Andromeda Galaxy"
-    kind: str              # "Planet", "Galaxy", "Open cluster", ...
+    id: str                      # "M31", "Jupiter"
+    name: str | None             # common name, if it has one: "Andromeda Galaxy"
+    kind: str                    # "Planet", "Galaxy", "Open cluster", ...
     constellation: str
     magnitude: float | None
-    best_time: datetime    # when it is highest while the sky is dark
-    best_altitude: float   # degrees above the horizon at best_time
-    best_direction: str    # compass point to face at best_time
-    visible_from: datetime
-    visible_until: datetime
+    size_arcmin: tuple | None    # apparent (major, minor) size; None for points
+    altitude: np.ndarray         # degrees, one value per time sample
+    azimuth: np.ndarray          # degrees east of north, one per time sample
+    min_altitude: float          # lowest altitude at which it is worth trying
     details: dict = field(default_factory=dict)
 
 
 @dataclass
-class NightReport:
-    """Everything the app knows about one night at one place."""
+class Night:
+    """The geometry of one night at one place."""
 
     date: Date
     latitude: float
     longitude: float
     timezone: str
-    sunset: datetime | None
-    sunrise: datetime | None
-    dark_from: datetime | None   # start of the window used for deep-sky objects
-    dark_until: datetime | None
-    darkness: str | None         # "astronomical", "nautical", "civil" or None
+    times: list[datetime]        # local time of each sample, noon to noon
+    sun_altitude: np.ndarray     # degrees, one per sample
+    moon_altitude: np.ndarray
+    moon_azimuth: np.ndarray
     moon_phase: str
     moon_illumination: float     # 0 to 1
-    solar_system: list[Sighting]
-    deep_sky: list[Sighting]
+    sunset: datetime | None
+    sunrise: datetime | None
+    dark_from: datetime | None   # start and end of the darkest part of the night
+    dark_until: datetime | None
+    darkness: str | None         # "astronomical", "nautical", "civil" or None
+    targets: list[Target]
+
+    @property
+    def after_dusk(self):
+        """Which samples fall after civil dusk and before civil dawn."""
+        return self.sun_altitude < CIVIL
 
 
 def compass_direction(azimuth_degrees):
@@ -126,8 +130,8 @@ def compass_direction(azimuth_degrees):
     return COMPASS_POINTS[round(azimuth_degrees / 22.5) % 16]
 
 
-def night_report(latitude, longitude, date, tz_name="UTC"):
-    """Calculate what is visible on the night that begins on `date`.
+def observe_night(latitude, longitude, date, tz_name="UTC"):
+    """Calculate where everything is on the night that begins on `date`.
 
     Times in the result are in the `tz_name` timezone.
     """
@@ -162,7 +166,7 @@ def night_report(latitude, longitude, date, tz_name="UTC"):
     sunset = _crossing(minutes, sun_altitude, SUN_HORIZON, going_down=True)
     sunrise = _crossing(minutes, sun_altitude, SUN_HORIZON, going_down=False)
 
-    # Deep-sky objects use the darkest kind of night this date has to offer.
+    # Name the darkest kind of night this date has to offer, and when it is.
     darkness, dark_limit = None, None
     for label, limit in (
         ("astronomical", ASTRONOMICAL), ("nautical", NAUTICAL), ("civil", CIVIL),
@@ -176,51 +180,39 @@ def night_report(latitude, longitude, date, tz_name="UTC"):
         dark_from = _crossing(minutes, sun_altitude, dark_limit, going_down=True)
         dark_until = _crossing(minutes, sun_altitude, dark_limit, going_down=False)
 
-    bright_object_sky = sun_altitude < CIVIL
-    # Nautical twilight is the brightest sky in which deep-sky objects are
-    # worth attempting at all.
-    deep_sky_sky = (
-        sun_altitude < dark_limit
-        if darkness in ("astronomical", "nautical")
-        else np.zeros(len(minutes), dtype=bool)
-    )
+    after_dusk = sun_altitude < CIVIL
 
     # The Moon's phase barely changes over a night; take it at local midnight.
     midnight = t[len(minutes) // 2]
     phase_angle = almanac.moon_phase(_eph, midnight).degrees
     moon_phase = MOON_PHASES[round(phase_angle / 45) % 8]
     moon_illumination = float(almanac.fraction_illuminated(_eph, "moon", midnight))
+    moon_alt, moon_az, _ = observed_from_here.observe(_eph["moon"]).apparent().altaz()
 
-    solar_system = _solar_system_sightings(
-        observer, t, minutes, bright_object_sky, local_time,
-        moon_phase, moon_illumination,
-    )
-    deep_sky = _deep_sky_sightings(
-        earth, t, minutes, latitude, longitude, deep_sky_sky, local_time,
-    )
+    targets = []
+    if after_dusk.any():
+        targets += _solar_system_targets(
+            observer, t, after_dusk, moon_phase, moon_illumination
+        )
+        targets += _deep_sky_targets(earth, t, latitude, longitude, after_dusk)
 
-    return NightReport(
+    return Night(
         date=date,
         latitude=latitude,
         longitude=longitude,
         timezone=tz_name,
+        times=[local_time(m) for m in minutes],
+        sun_altitude=sun_altitude,
+        moon_altitude=moon_alt.degrees,
+        moon_azimuth=moon_az.degrees,
+        moon_phase=moon_phase,
+        moon_illumination=moon_illumination,
         sunset=local_time(sunset) if sunset is not None else None,
         sunrise=local_time(sunrise) if sunrise is not None else None,
         dark_from=local_time(dark_from) if dark_from is not None else None,
         dark_until=local_time(dark_until) if dark_until is not None else None,
         darkness=darkness,
-        moon_phase=moon_phase,
-        moon_illumination=moon_illumination,
-        solar_system=_brightest_first(solar_system),
-        deep_sky=_brightest_first(deep_sky),
-    )
-
-
-def _brightest_first(sightings):
-    """Sort by magnitude (smaller is brighter), unknown magnitudes last."""
-    return sorted(
-        sightings,
-        key=lambda s: (s.magnitude is None, s.magnitude if s.magnitude is not None else 0),
+        targets=targets,
     )
 
 
@@ -246,67 +238,44 @@ def _crossing(minutes, altitude, threshold, going_down):
     return minutes[i] + fraction * (minutes[i + 1] - minutes[i])
 
 
-def _best_viewing(altitude, usable):
-    """Pick out the best moment and the stretch of visibility around it.
-
-    `usable` marks the samples where the object is both high enough and in a
-    dark enough sky.  Returns (index of the highest usable sample, first
-    index, last index) of the unbroken usable stretch around that moment, or
-    None if the object is never usable.
-    """
-    if not usable.any():
-        return None
-    best = int(np.argmax(np.where(usable, altitude, -np.inf)))
-    first = last = best
-    while first > 0 and usable[first - 1]:
-        first -= 1
-    while last < len(usable) - 1 and usable[last + 1]:
-        last += 1
-    return best, first, last
-
-
-def _solar_system_sightings(
-    observer, t, minutes, dark_sky, local_time, moon_phase, moon_illumination
-):
-    sightings = []
-    bodies = [("Moon", "moon")] + PLANETS
-    for name, key in bodies:
-        apparent = observer.at(t).observe(_eph[key]).apparent()
-        alt, az, _ = apparent.altaz()
-        min_altitude = PLANET_MIN_ALTITUDE
-        viewing = _best_viewing(alt.degrees, dark_sky & (alt.degrees >= min_altitude))
-        if viewing is None:
+def _solar_system_targets(observer, t, after_dusk, moon_phase, moon_illumination):
+    targets = []
+    for name, key in [("Moon", "moon")] + PLANETS:
+        alt, az, _ = observer.at(t).observe(_eph[key]).apparent().altaz()
+        up = after_dusk & (alt.degrees >= PLANET_MIN_ALTITUDE)
+        if not up.any():
             continue
-        best, first, last = viewing
 
-        at_best = observer.at(t[best]).observe(_eph[key])
+        # Magnitude and constellation hardly change in a night; take them
+        # from the moment the object is highest.
+        highest = int(np.argmax(np.where(up, alt.degrees, -np.inf)))
+        position = observer.at(t[highest]).observe(_eph[key])
         if name == "Moon":
             kind = "Moon"
             magnitude = _moon_magnitude(moon_illumination)
             details = {"phase": moon_phase, "illumination": moon_illumination}
         else:
             kind = "Planet"
-            magnitude = float(planetary_magnitude(at_best))
+            magnitude = float(planetary_magnitude(position))
             if math.isnan(magnitude):
                 magnitude = None
             details = {}
 
-        sightings.append(
-            Sighting(
+        targets.append(
+            Target(
                 id=name,
                 name=None,
                 kind=kind,
-                constellation=catalog.constellation_name(_constellation_at(at_best)),
+                constellation=catalog.constellation_name(_constellation_at(position)),
                 magnitude=round(magnitude, 1) if magnitude is not None else None,
-                best_time=local_time(minutes[best]),
-                best_altitude=float(alt.degrees[best]),
-                best_direction=compass_direction(az.degrees[best]),
-                visible_from=local_time(minutes[first]),
-                visible_until=local_time(minutes[last]),
+                size_arcmin=None,
+                altitude=alt.degrees,
+                azimuth=az.degrees,
+                min_altitude=PLANET_MIN_ALTITUDE,
                 details=details,
             )
         )
-    return sightings
+    return targets
 
 
 def _moon_magnitude(illumination):
@@ -318,21 +287,18 @@ def _moon_magnitude(illumination):
     return -12.73 + 0.026 * phase_angle + 4e-9 * phase_angle**4
 
 
-def _deep_sky_sightings(earth, t, minutes, latitude, longitude, dark_sky, local_time):
-    """Check every catalog object against the dark part of the night.
+def _deep_sky_targets(earth, t, latitude, longitude, after_dusk):
+    """Find the catalog objects that are up at some point in the night.
 
     Deep-sky objects sit at fixed coordinates, so rather than asking Skyfield
     about each one separately this does the spherical trigonometry for all of
     them at once: one row per object, one column per time sample.
     """
-    if not dark_sky.any():
-        return []
-
     objects = catalog.deep_sky_objects()
 
     # The catalog is in J2000 coordinates; shift them to tonight's equator
     # and equinox so they line up with tonight's sidereal time.
-    midnight = t[len(minutes) // 2]
+    midnight = t[len(t) // 2]
     stars = Star(
         ra_hours=np.array([o["ra_hours"] for o in objects]),
         dec_degrees=np.array([o["dec_degrees"] for o in objects]),
@@ -358,30 +324,25 @@ def _deep_sky_sightings(earth, t, minutes, latitude, longitude, dark_sky, local_
         )
     ) % 360.0
 
-    usable = dark_sky[None, :] & (altitude >= DEEP_SKY_MIN_ALTITUDE)
+    up = after_dusk[None, :] & (altitude >= DEEP_SKY_MIN_ALTITUDE)
 
-    sightings = []
+    targets = []
     for i, obj in enumerate(objects):
-        viewing = _best_viewing(altitude[i], usable[i])
-        if viewing is None:
+        if not up[i].any():
             continue
-        best, first, last = viewing
-        sightings.append(
-            Sighting(
+        major, minor = obj["size_arcmin"]
+        targets.append(
+            Target(
                 id=obj["id"],
                 name=obj["name"],
                 kind=obj["type"],
                 constellation=catalog.constellation_name(obj["constellation"]),
                 magnitude=obj["magnitude"],
-                best_time=local_time(minutes[best]),
-                best_altitude=float(altitude[i, best]),
-                best_direction=compass_direction(azimuth[i, best]),
-                visible_from=local_time(minutes[first]),
-                visible_until=local_time(minutes[last]),
-                details={
-                    "size_arcmin": obj["size_arcmin"],
-                    "surface_brightness": obj["surface_brightness"],
-                },
+                # Where only one dimension is catalogued, treat it as round.
+                size_arcmin=(major, minor or major) if major else None,
+                altitude=altitude[i],
+                azimuth=azimuth[i],
+                min_altitude=DEEP_SKY_MIN_ALTITUDE,
             )
         )
-    return sightings
+    return targets

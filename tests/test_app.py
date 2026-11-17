@@ -1,69 +1,195 @@
-"""Tests of the web pages, with place lookup stubbed out."""
+"""Tests of the web pages, with every outside service stubbed out."""
+
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
+import app as app_module
 from app import app
-from noxorbis import geocode
+from noxorbis import geocode, lightpollution, weather
 
 BOSTON = geocode.Place("Boston, Massachusetts, United States", 42.3601, -71.0589, "America/New_York")
 BOSTON_UK = geocode.Place("Boston, England, United Kingdom", 52.9769, -0.0266, "Europe/London")
+
+
+class FixedDateTime(datetime):
+    """A datetime whose "now" is noon UTC on 10 January 2026."""
+
+    @classmethod
+    def now(cls, tz=None):
+        return cls(2026, 1, 10, 12, tzinfo=timezone.utc).astimezone(tz)
+
+
+def clear_forecast(latitude, longitude, start, end):
+    hours = [start + timedelta(hours=h) for h in range(25)]
+    return weather.Forecast(times=hours, cloud_cover=[20.0] * 25)
 
 
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setattr(geocode, "search", lambda query: [BOSTON, BOSTON_UK])
     monkeypatch.setattr(geocode, "timezone_at", lambda latitude, longitude: "America/New_York")
+    monkeypatch.setattr(
+        lightpollution, "lookup",
+        lambda latitude, longitude: lightpollution.SkyBrightness(ratio=9.0, source="Light Pollution Atlas 2025"),
+    )
+    monkeypatch.setattr(weather, "forecast", clear_forecast)
+    monkeypatch.setattr(app_module, "datetime", FixedDateTime)
     return app.test_client()
 
 
+def page(client, url):
+    response = client.get(url)
+    return response.status_code, response.get_data(as_text=True)
+
+
 def test_home_page_has_the_search_form(client):
-    response = client.get("/")
-    assert response.status_code == 200
-    assert b'name="location"' in response.data
-    assert b'name="date"' in response.data
+    status, html = page(client, "/")
+    assert status == 200
+    for field in ('name="location"', 'name="date"', 'name="equipment"', 'name="sky"'):
+        assert field in html
+    for option in ("Naked eye", "Binoculars", "Telescope", "Look it up for me", "City centre"):
+        assert option in html
 
 
 def test_search_by_place_name(client):
-    response = client.get("/sky?location=Boston&date=2026-01-15")
-    page = response.get_data(as_text=True)
-    assert response.status_code == 200
-    assert "Boston, Massachusetts, United States" in page
-    assert "Thursday, January 15, 2026" in page
-    assert "Jupiter" in page
-    assert "Great Orion Nebula" in page
-    assert "4:37 PM" in page  # sunset
+    status, html = page(client, "/sky?location=Boston&date=2026-01-15")
+    assert status == 200
+    assert "Boston, Massachusetts, United States" in html
+    assert "Thursday, January 15, 2026" in html
+    assert "Jupiter" in html
+    assert "4:37 PM" in html  # sunset
     # The other Boston is offered as an alternative.
-    assert "Boston, England, United Kingdom" in page
+    assert "Boston, England, United Kingdom" in html
+
+
+def test_sky_brightness_comes_from_the_atlas(client):
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15")
+    assert "19.5" in html                       # 22 - 2.5 log10(1 + 9)
+    assert "Light Pollution Atlas 2025" in html
+    assert "Bortle" not in html                 # the atlas is not the Bortle scale
+
+
+def test_sky_can_be_chosen_by_hand(client, monkeypatch):
+    def must_not_be_called(latitude, longitude):
+        raise AssertionError("the atlas should not be consulted")
+
+    monkeypatch.setattr(lightpollution, "lookup", must_not_be_called)
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15&sky=dark")
+    assert "21.8" in html
+    assert "Remote dark site (your choice)" in html
+    assert 'value="dark" selected' in html
+
+
+def test_atlas_failure_falls_back_to_an_assumed_sky(client, monkeypatch):
+    def broken(latitude, longitude):
+        raise lightpollution.LightPollutionError("down")
+
+    monkeypatch.setattr(lightpollution, "lookup", broken)
+    status, html = page(client, "/sky?location=Boston&date=2026-01-15")
+    assert status == 200
+    assert "atlas couldn&#39;t be reached" in html
+    assert "Suburb (assumed)" in html
+
+
+def test_place_outside_the_atlas(client, monkeypatch):
+    monkeypatch.setattr(lightpollution, "lookup", lambda latitude, longitude: None)
+    _, html = page(client, "/sky?location=78.2,15.6&date=2026-01-15")
+    assert "doesn&#39;t cover this latitude" in html
+
+
+def test_equipment_changes_what_is_listed(client):
+    def listed(equipment):
+        _, html = page(client, f"/sky?location=Boston&date=2026-01-15&equipment={equipment}")
+        return html
+
+    eye, telescope = listed("eye"), listed("telescope")
+    assert "Neptune" not in eye and "Neptune" in telescope
+    assert "Ring Nebula" not in eye and "Ring Nebula" in telescope
+    assert "dark-adapted eyes" in eye
+    assert "150 mm" in telescope
+    assert 'value="telescope" selected' in telescope
+
+
+def test_unknown_menu_values_fall_back_to_defaults(client):
+    status, html = page(client, "/sky?location=Boston&date=2026-01-15&equipment=radio&sky=purple")
+    assert status == 200
+    assert 'value="eye" selected' in html
+    assert 'value="auto" selected' in html
+
+
+def test_forecast_is_used_for_nights_in_the_coming_week(client):
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15")     # 5 days ahead
+    assert "Mostly clear" in html
+    assert "20% cover on average" in html
+    assert "cloud-timeline" in html
+
+
+def test_no_forecast_for_nights_further_away(client, monkeypatch):
+    def must_not_be_called(*args):
+        raise AssertionError("no forecast should be requested")
+
+    monkeypatch.setattr(weather, "forecast", must_not_be_called)
+    for night_date in ("2026-01-09", "2026-01-18", "2026-07-04"):    # yesterday, +8 days, summer
+        status, html = page(client, f"/sky?location=Boston&date={night_date}")
+        assert status == 200
+        assert "No forecast" in html
+        assert "cloud-timeline" not in html
+
+
+def test_forecast_failure_is_reported_but_not_fatal(client, monkeypatch):
+    def broken(*args):
+        raise weather.WeatherError("down")
+
+    monkeypatch.setattr(weather, "forecast", broken)
+    status, html = page(client, "/sky?location=Boston&date=2026-01-15")
+    assert status == 200
+    assert "forecast couldn&#39;t be loaded" in html
+    assert "Jupiter" in html
+
+
+def test_overcast_forecast_zeroes_the_scores(client, monkeypatch):
+    def overcast(latitude, longitude, start, end):
+        hours = [start + timedelta(hours=h) for h in range(25)]
+        return weather.Forecast(times=hours, cloud_cover=[100.0] * 25)
+
+    monkeypatch.setattr(weather, "forecast", overcast)
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15")
+    assert "Overcast" in html
+    assert '<td data-label="Score" class="number">0</td>' in html
+    assert '<td data-label="Score" class="number">100</td>' not in html
 
 
 def test_search_by_coordinates_looks_up_the_timezone(client):
-    response = client.get("/sky?location=42.36,-71.06&date=2026-01-15")
-    page = response.get_data(as_text=True)
-    assert response.status_code == 200
-    assert "42.360° N" in page and "71.060° W" in page
-    assert "America/New York" in page
+    status, html = page(client, "/sky?location=42.36,-71.06&date=2026-01-15")
+    assert status == 200
+    assert "42.360° N" in html and "71.060° W" in html
+    assert "America/New York" in html
 
 
 def test_unknown_timezone_falls_back_to_utc(client, monkeypatch):
     monkeypatch.setattr(geocode, "timezone_at", lambda latitude, longitude: None)
-    page = client.get("/sky?location=42.36,-71.06&date=2026-01-15").get_data(as_text=True)
-    assert "times are shown in UTC" in page
+    _, html = page(client, "/sky?location=42.36,-71.06&date=2026-01-15")
+    assert "times are shown in UTC" in html
 
 
-def test_links_carry_the_place_to_other_nights(client):
-    response = client.get(
+def test_links_carry_the_settings_to_other_nights(client):
+    status, html = page(
+        client,
         "/sky?lat=-33.87&lon=151.21&tz=Australia/Sydney&name=Sydney&date=2026-05-15"
+        "&equipment=binoculars&sky=rural",
     )
-    page = response.get_data(as_text=True)
-    assert response.status_code == 200
-    assert "Omega Centauri" in page
-    assert "date=2026-05-14" in page and "date=2026-05-16" in page
+    assert status == 200
+    assert "Omega Centauri" in html
+    for night_date in ("2026-05-14", "2026-05-16"):
+        assert f"date={night_date}&amp;equipment=binoculars&amp;sky=rural" in html
 
 
 def test_missing_location_is_an_error(client):
-    response = client.get("/sky?date=2026-01-15")
-    assert response.status_code == 400
-    assert b"Enter a place name" in response.data
+    status, html = page(client, "/sky?date=2026-01-15&equipment=telescope")
+    assert status == 400
+    assert "Enter a place name" in html
+    assert 'value="telescope" selected' in html     # the form keeps its settings
 
 
 def test_bad_date_is_an_error(client):
@@ -78,9 +204,9 @@ def test_bad_coordinates_in_link_are_an_error(client):
 
 def test_unknown_place(client, monkeypatch):
     monkeypatch.setattr(geocode, "search", lambda query: [])
-    response = client.get("/sky?location=Xyzzyville&date=2026-01-15")
-    assert response.status_code == 404
-    assert "Xyzzyville" in response.get_data(as_text=True)
+    status, html = page(client, "/sky?location=Xyzzyville&date=2026-01-15")
+    assert status == 404
+    assert "Xyzzyville" in html
 
 
 def test_lookup_service_down(client, monkeypatch):
@@ -88,9 +214,17 @@ def test_lookup_service_down(client, monkeypatch):
         raise geocode.GeocodingError("down")
 
     monkeypatch.setattr(geocode, "search", broken)
-    response = client.get("/sky?location=Boston&date=2026-01-15")
-    assert response.status_code == 502
-    assert b"enter coordinates directly" in response.data
+    status, html = page(client, "/sky?location=Boston&date=2026-01-15")
+    assert status == 502
+    assert "enter coordinates directly" in html
+
+
+def test_night_with_no_darkness(client):
+    status, html = page(client, "/sky?lat=69.65&lon=18.96&tz=Europe/Oslo&name=Tromso&date=2026-06-21")
+    assert status == 200
+    assert "There is no night here" in html
+    assert "Sun stays up" in html
+    assert "Nothing is within reach" in html
 
 
 def test_place_names_are_escaped(client):

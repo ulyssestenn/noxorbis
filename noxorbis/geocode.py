@@ -10,6 +10,8 @@ from dataclasses import dataclass
 
 import requests
 
+from . import net
+
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 TIMEOUT_SECONDS = 8
@@ -125,8 +127,6 @@ def _matches_qualifier(result, qualifier):
 
 def _get_json(url, params):
     try:
-        response = requests.get(url, params=params, timeout=TIMEOUT_SECONDS)
-        response.raise_for_status()
-        return response.json()
+        return net.get(url, params, timeout=TIMEOUT_SECONDS).json()
     except (requests.RequestException, ValueError) as error:
         raise GeocodingError(str(error)) from error

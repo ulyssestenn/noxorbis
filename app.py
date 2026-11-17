@@ -3,14 +3,26 @@
 Run it with:  flask run
 """
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+import numpy as np
 from flask import Flask, render_template, request
 
-from noxorbis import geocode, sky
+from noxorbis import geocode, lightpollution, ranking, sky, weather
 
 app = Flask(__name__)
+
+# Choices for the "Sky" menu besides looking the location up in the atlas:
+# key -> (label, zenith brightness in mag/arcsec^2).
+SKY_PRESETS = {
+    "city": ("City centre", 17.5),
+    "suburb": ("Suburb", 19.5),
+    "rural": ("Countryside", 21.0),
+    "dark": ("Remote dark site", 21.8),
+}
+# Assumed when the atlas can't be consulted and the user hasn't chosen.
+FALLBACK_SKY = "suburb"
 
 
 @app.template_filter("clock")
@@ -27,16 +39,30 @@ def longdate(day):
     return f"{day:%A, %B} {day.day}, {day.year}"
 
 
+@app.context_processor
+def form_choices():
+    """Make the menu options available to every template."""
+    return {"equipment_choices": ranking.EQUIPMENT, "sky_presets": SKY_PRESETS}
+
+
 @app.route("/")
 def index():
-    return render_template("index.html", today=date.today().isoformat())
+    return render_template(
+        "index.html", today=date.today().isoformat(), equipment="eye", sky_choice="auto"
+    )
 
 
 @app.route("/sky")
 def night():
-    """Show what is visible from a place on the night of a date."""
+    """Rank what is visible from a place on the night of a date."""
     location = request.args.get("location", "").strip()
     date_text = request.args.get("date", "").strip()
+    equipment_key = request.args.get("equipment", "eye")
+    sky_choice = request.args.get("sky", "auto")
+    if equipment_key not in ranking.EQUIPMENT:
+        equipment_key = "eye"
+    if sky_choice not in SKY_PRESETS:
+        sky_choice = "auto"
 
     def fail(message, status=400):
         return (
@@ -45,6 +71,8 @@ def night():
                 error=message,
                 location=location,
                 today=date_text or date.today().isoformat(),
+                equipment=equipment_key,
+                sky_choice=sky_choice,
             ),
             status,
         )
@@ -87,38 +115,118 @@ def night():
             502,
         )
 
+    notices = []
     if not place.timezone:
         place.timezone = geocode.timezone_at(place.latitude, place.longitude)
-    timezone_known = _is_timezone(place.timezone)
-    if not timezone_known:
+    if not _is_timezone(place.timezone):
         place.timezone = "UTC"
+        notices.append("Couldn't work out the timezone for this spot, so times are shown in UTC.")
 
     try:
-        report = sky.night_report(place.latitude, place.longitude, night_date, place.timezone)
+        the_night = sky.observe_night(
+            place.latitude, place.longitude, night_date, place.timezone
+        )
     except ValueError as error:
         return fail(str(error))
 
-    def link_for(target_date):
-        """Query parameters for the same place on another night."""
+    equipment = ranking.EQUIPMENT[equipment_key]
+    sky_brightness = _sky_brightness(place, sky_choice, notices)
+    cloud_cover = _cloud_cover(the_night, notices)
+    result = ranking.rank(the_night, equipment, sky_brightness.ratio, cloud_cover)
+
+    def link_for(target_date, target_place=place):
+        """Query parameters for these settings on another night or place."""
         return {
-            "lat": place.latitude,
-            "lon": place.longitude,
-            "tz": place.timezone,
-            "name": place.name,
+            "lat": target_place.latitude,
+            "lon": target_place.longitude,
+            "tz": target_place.timezone or "",
+            "name": target_place.name,
             "date": target_date.isoformat(),
+            "equipment": equipment_key,
+            "sky": sky_choice,
         }
 
     return render_template(
         "results.html",
         place=place,
-        report=report,
-        alternatives=alternatives,
-        timezone_known=timezone_known,
+        night=the_night,
+        result=result,
+        equipment_used=equipment,
+        sky_brightness=sky_brightness,
+        clouds=_cloud_summary(the_night, cloud_cover),
+        notices=notices,
+        alternatives=[(other.name, link_for(night_date, other)) for other in alternatives],
         previous_night=link_for(night_date - timedelta(days=1)),
         next_night=link_for(night_date + timedelta(days=1)),
-        location=location or place.name,
+        location=location or place.name or f"{place.latitude}, {place.longitude}",
         today=night_date.isoformat(),
+        equipment=equipment_key,
+        sky_choice=sky_choice,
     )
+
+
+def _sky_brightness(place, sky_choice, notices):
+    """How bright the sky is at the place: the user's choice, or the atlas."""
+    if sky_choice in SKY_PRESETS:
+        label, magnitude = SKY_PRESETS[sky_choice]
+        return lightpollution.SkyBrightness(
+            ratio=lightpollution.magnitude_to_ratio(magnitude), source=f"{label} (your choice)"
+        )
+
+    problem = None
+    try:
+        found = lightpollution.lookup(place.latitude, place.longitude)
+        if found is not None:
+            return found
+        problem = "The light pollution atlas doesn't cover this latitude"
+    except lightpollution.LightPollutionError:
+        problem = "The light pollution atlas couldn't be reached"
+
+    label, magnitude = SKY_PRESETS[FALLBACK_SKY]
+    notices.append(
+        f"{problem}, so the ranking assumes the sky of a {label.lower()}. "
+        "Pick your sky from the Sky menu for a better answer."
+    )
+    return lightpollution.SkyBrightness(
+        ratio=lightpollution.magnitude_to_ratio(magnitude), source=f"{label} (assumed)"
+    )
+
+
+def _cloud_cover(the_night, notices):
+    """Forecast cloud cover (0 to 1) for each sample of the night, or None."""
+    today = datetime.now(ZoneInfo(the_night.timezone)).date()
+    if not weather.is_forecastable(the_night.date, today):
+        return None
+    try:
+        forecast = weather.forecast(
+            the_night.latitude, the_night.longitude, the_night.times[0], the_night.times[-1]
+        )
+    except weather.WeatherError:
+        notices.append("The weather forecast couldn't be loaded, so the ranking ignores clouds.")
+        return None
+    return forecast.cloud_cover_at(the_night.times)
+
+
+def _cloud_summary(the_night, cloud_cover):
+    """Describe the night's clouds for the page, or None without a forecast."""
+    if cloud_cover is None or not the_night.after_dusk.any():
+        return None
+    average = float(np.mean(cloud_cover[the_night.after_dusk]))
+    for limit, label in (
+        (0.15, "Clear"), (0.4, "Mostly clear"), (0.7, "Partly cloudy"), (0.9, "Mostly cloudy"),
+    ):
+        if average < limit:
+            break
+    else:
+        label = "Overcast"
+
+    # One entry per whole hour of the night, for the cloud timeline.
+    hours = [
+        (moment, float(cover))
+        for moment, cover, dark in zip(the_night.times, cloud_cover, the_night.after_dusk)
+        if dark and moment.minute == 0
+    ]
+    return {"average": average, "label": label, "hours": hours}
 
 
 def _is_timezone(name):
