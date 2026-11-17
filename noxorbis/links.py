@@ -21,10 +21,14 @@ CHART_FIELD_OF_VIEW = 60
 # Wikipedia titles that don't follow from the catalog name.
 WIKIPEDIA_TITLES = {
     "Mercury": "Mercury (planet)",
+    "IC 4604": "Rho Ophiuchi cloud complex",
 }
 
-# Objects with no Wikipedia page of their own.
-NO_WIKIPEDIA_PAGE = set()
+# Objects with no Wikipedia page of their own (checked against every object
+# in the catalog); these get no "About" link.
+NO_WIKIPEDIA_PAGE = {
+    "IC 1287", "IC 2581", "NGC 2343", "NGC 2571", "NGC 2669", "NGC 5138", "NGC 6322",
+}
 
 # Names the sky chart knows objects by, where it isn't the catalog name.
 CHART_NAMES = {

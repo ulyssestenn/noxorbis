@@ -22,6 +22,8 @@ from noxorbis import catalog, links
         ("Moon", None, "https://en.wikipedia.org/wiki/Moon"),
         # Plain "Mercury" is a disambiguation page.
         ("Mercury", None, "https://en.wikipedia.org/wiki/Mercury_(planet)"),
+        # Filed under the nebula's own name, not its catalog number.
+        ("IC 4604", "rho Oph Nebula", "https://en.wikipedia.org/wiki/Rho_Ophiuchi_cloud_complex"),
         # Objects from neither catalog go by their common name.
         ("ESO056-115", "Large Magellanic Cloud", "https://en.wikipedia.org/wiki/Large_Magellanic_Cloud"),
         ("Cl399", "Brocchi's Cluster", "https://en.wikipedia.org/wiki/Brocchi's_Cluster"),
@@ -31,9 +33,15 @@ def test_about_url(target_id, name, expected):
     assert links.about_url(target_id, name) == expected
 
 
-def test_objects_without_a_page_get_no_link(monkeypatch):
-    monkeypatch.setattr(links, "NO_WIKIPEDIA_PAGE", {"NGC 9999"})
-    assert links.about_url("NGC 9999", None) is None
+def test_objects_without_a_page_get_no_link():
+    assert links.about_url("NGC 5138", None) is None
+    assert links.about_url("IC 1287", None) is None
+
+
+def test_exceptions_refer_to_real_catalog_objects():
+    known = {obj["id"] for obj in catalog.deep_sky_objects()}
+    assert links.NO_WIKIPEDIA_PAGE <= known
+    assert set(links.CHART_NAMES) <= known
 
 
 def test_every_catalog_object_gets_a_well_formed_link_or_none():

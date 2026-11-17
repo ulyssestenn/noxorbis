@@ -74,6 +74,13 @@ def test_each_object_links_to_a_description_and_a_sky_chart(client):
     ) in html
 
 
+def test_object_without_a_wikipedia_page_still_gets_a_sky_chart(client):
+    # NGC 2343 is an open cluster in Monoceros with no article of its own.
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15&equipment=telescope&sky=dark")
+    assert "/skysource/NGC%202343?" in html
+    assert "wikipedia.org/wiki/NGC_2343" not in html
+
+
 def test_darker_site_charts_are_drawn_for_that_site(client, monkeypatch):
     monkeypatch.setattr(darksites, "find", lambda *args: dark_site())
     _, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=100")
