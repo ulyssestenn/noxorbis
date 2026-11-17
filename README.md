@@ -28,6 +28,7 @@ pytest
 - `noxorbis/ranking.py`: the visibility model that scores and ranks targets
 - `noxorbis/lightpollution.py`: sky brightness at a location (Light Pollution Atlas)
 - `noxorbis/darksites.py`: search for a darker sky within driving distance
+- `noxorbis/links.py`: each object's Wikipedia page and sky chart link
 - `noxorbis/weather.py`: cloud forecast (Open-Meteo)
 - `noxorbis/geocode.py`: place-name and timezone lookup (Open-Meteo)
 - `noxorbis/net.py`: shared HTTP helper
@@ -51,3 +52,5 @@ Light pollution tiles are downloaded on first use and kept in `.cache/`
   gives modelled brightness at the zenith, which is not the Bortle scale.
 - Weather forecast, elevation and place lookup by
   [Open-Meteo](https://open-meteo.com/).
+- Object descriptions link to [Wikipedia](https://en.wikipedia.org/); sky
+  charts open in [Stellarium Web](https://stellarium-web.org/).

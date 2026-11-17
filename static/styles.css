@@ -428,6 +428,17 @@ button:disabled {
     font-size: 0.85rem;
 }
 
+.object-links {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.15rem;
+    font-size: 0.85rem;
+}
+
+.object-links a::after {
+    content: " ↗";
+}
+
 .rank {
     color: var(--text-muted);
 }
@@ -538,6 +549,14 @@ button:disabled {
 
     .sightings td.rank {
         display: none;
+    }
+
+    .object-links {
+        gap: 1.5rem;
+    }
+
+    .object-links a {
+        padding: 0.5rem 0;   /* thumb-sized */
     }
 
     .cloud-percent {

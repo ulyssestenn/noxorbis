@@ -63,6 +63,26 @@ def test_search_by_place_name(client):
     assert "Boston, England, United Kingdom" in html
 
 
+def test_each_object_links_to_a_description_and_a_sky_chart(client):
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15")
+    assert 'href="https://en.wikipedia.org/wiki/Jupiter"' in html
+    assert 'href="https://en.wikipedia.org/wiki/Messier_45"' in html
+    # The chart is for Boston, at Jupiter's best time that night.
+    assert (
+        'href="https://stellarium-web.org/skysource/Jupiter?fov=60&amp;date=2026-01-16T04%3A25%3A00Z'
+        "&amp;lat=42.3601&amp;lng=-71.0589"
+    ) in html
+
+
+def test_darker_site_charts_are_drawn_for_that_site(client, monkeypatch):
+    monkeypatch.setattr(darksites, "find", lambda *args: dark_site())
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=100")
+    home, there = html.split("With a darker sky")
+    assert "lat=42.3601&amp;lng=-71.0589" in home
+    assert "lat=42.7700&amp;lng=-72.7600" in there
+    assert "lat=42.3601" not in there.split("How the ranking works")[0]
+
+
 def test_sky_brightness_comes_from_the_atlas(client):
     _, html = page(client, "/sky?location=Boston&date=2026-01-15")
     assert "19.5" in html                       # 22 - 2.5 log10(1 + 9)

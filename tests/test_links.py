@@ -1,0 +1,76 @@
+"""Tests for the links to Wikipedia and to the sky chart."""
+
+from datetime import datetime
+from types import SimpleNamespace
+from urllib.parse import parse_qs, urlparse
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from noxorbis import catalog, links
+
+
+@pytest.mark.parametrize(
+    "target_id, name, expected",
+    [
+        ("M31", "Andromeda Galaxy", "https://en.wikipedia.org/wiki/Messier_31"),
+        ("M45", "Pleiades", "https://en.wikipedia.org/wiki/Messier_45"),
+        ("NGC 869", "h Persei Cluster", "https://en.wikipedia.org/wiki/NGC_869"),
+        ("IC 2391", "omi Vel Cluster", "https://en.wikipedia.org/wiki/IC_2391"),
+        ("NGC 2232", None, "https://en.wikipedia.org/wiki/NGC_2232"),
+        ("Jupiter", None, "https://en.wikipedia.org/wiki/Jupiter"),
+        ("Moon", None, "https://en.wikipedia.org/wiki/Moon"),
+        # Plain "Mercury" is a disambiguation page.
+        ("Mercury", None, "https://en.wikipedia.org/wiki/Mercury_(planet)"),
+        # Objects from neither catalog go by their common name.
+        ("ESO056-115", "Large Magellanic Cloud", "https://en.wikipedia.org/wiki/Large_Magellanic_Cloud"),
+        ("Cl399", "Brocchi's Cluster", "https://en.wikipedia.org/wiki/Brocchi's_Cluster"),
+    ],
+)
+def test_about_url(target_id, name, expected):
+    assert links.about_url(target_id, name) == expected
+
+
+def test_objects_without_a_page_get_no_link(monkeypatch):
+    monkeypatch.setattr(links, "NO_WIKIPEDIA_PAGE", {"NGC 9999"})
+    assert links.about_url("NGC 9999", None) is None
+
+
+def test_every_catalog_object_gets_a_well_formed_link_or_none():
+    for obj in catalog.deep_sky_objects():
+        url = links.about_url(obj["id"], obj["name"])
+        if url is None:
+            assert obj["id"] in links.NO_WIKIPEDIA_PAGE
+        else:
+            assert url.startswith("https://en.wikipedia.org/wiki/")
+            assert " " not in url
+
+
+def sighting(target_id="M31", azimuth=274.8, altitude=72.67):
+    return SimpleNamespace(
+        id=target_id,
+        best_time=datetime(2026, 1, 15, 18, 20, tzinfo=ZoneInfo("America/New_York")),
+        best_azimuth=azimuth,
+        best_altitude=altitude,
+    )
+
+
+def test_chart_url_is_set_to_the_place_time_and_direction():
+    url = urlparse(links.chart_url(sighting(), 42.3601, -71.0589))
+    assert url.netloc == "stellarium-web.org"
+    assert url.path == "/skysource/M31"
+    query = {key: values[0] for key, values in parse_qs(url.query).items()}
+    assert query == {
+        "fov": "60",
+        "date": "2026-01-15T23:20:00Z",     # 6:20 PM in Boston, in UTC
+        "lat": "42.3601",
+        "lng": "-71.0589",
+        "elev": "0",
+        "az": "274.8",
+        "alt": "72.7",
+    }
+
+
+def test_chart_url_escapes_names_and_translates_odd_ones():
+    assert "/skysource/NGC%20869?" in links.chart_url(sighting("NGC 869"), 0, 0)
+    assert "/skysource/LMC?" in links.chart_url(sighting("ESO056-115"), 0, 0)

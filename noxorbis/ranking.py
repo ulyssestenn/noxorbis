@@ -134,8 +134,9 @@ class Sighting:
     rating: str              # "Easy", "Visible" or "Challenging" in a clear sky
     margin: float            # magnitudes to spare at its peak
     best_time: datetime      # the recommended moment to look
-    best_altitude: float
-    best_direction: str
+    best_altitude: float     # degrees above the horizon at best_time
+    best_azimuth: float      # degrees east of north at best_time
+    best_direction: str      # the azimuth as a compass point
     visible_from: datetime
     visible_until: datetime
     sky_brightness: float    # mag/arcsec^2 around the target at the best time
@@ -221,6 +222,7 @@ def rank(night, equipment, sky_ratio, cloud_cover=None):
                 margin=float(margin[peak]),
                 best_time=night.times[best],
                 best_altitude=float(target.altitude[best]),
+                best_azimuth=float(target.azimuth[best]),
                 best_direction=compass_direction(target.azimuth[best]),
                 visible_from=night.times[first],
                 visible_until=night.times[last],

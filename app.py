@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import numpy as np
 from flask import Flask, render_template, request
 
-from noxorbis import darksites, geocode, lightpollution, ranking, sky, weather
+from noxorbis import darksites, geocode, lightpollution, links, ranking, sky, weather
 
 app = Flask(__name__)
 
@@ -45,9 +45,11 @@ def longdate(day):
 
 
 @app.context_processor
-def form_choices():
-    """Make the menu options available to every template."""
+def template_helpers():
+    """Make the menu options and link builders available to every template."""
     return {
+        "about_url": links.about_url,
+        "chart_url": links.chart_url,
         "equipment_choices": ranking.EQUIPMENT,
         "sky_presets": SKY_PRESETS,
         "travel_choices": TRAVEL_CHOICES,
