@@ -150,6 +150,20 @@ class Ranking:
     too_faint: int               # targets that are up but beyond the equipment
 
 
+def observing_magnitude(target):
+    """Adopt a documented estimate when present, preserving raw photometry.
+
+    May also return an array for the map's background stars. An unknown
+    brightness stays unknown; catalog membership alone never implies visibility.
+    """
+    estimate = target.details.get("magnitude_estimate")
+    if estimate is not None:
+        return estimate
+    if target.magnitude is not None:
+        return target.magnitude
+    return TYPICAL_MAGNITUDE.get(target.id)
+
+
 def rank(night, equipment, sky_ratio, cloud_cover=None):
     """Score every target of `night` and return them best first.
 
@@ -168,7 +182,7 @@ def rank(night, equipment, sky_ratio, cloud_cover=None):
     sightings, too_faint = [], 0
     for target in night.targets:
         up = night.after_dusk & (target.altitude >= target.min_altitude)
-        if (target.magnitude is None and target.id not in TYPICAL_MAGNITUDE) or not up.any():
+        if observing_magnitude(target) is None or not up.any():
             continue
         margin, sky_magnitude = detection_margin(night, target, equipment, sky_ratio)
 
@@ -230,9 +244,9 @@ def detection_margin(night, target, equipment, sky_ratio):
             night.moon_illumination, night.moon_altitude, target.altitude, separation
         )
     sky_magnitude = NATURAL_SKY - 2.5 * np.log10(background)
-    magnitude = target.magnitude
+    magnitude = observing_magnitude(target)
     if magnitude is None:
-        magnitude = TYPICAL_MAGNITUDE[target.id]
+        raise ValueError(f"No observing brightness available for {target.id}")
     margin = naked_eye_limit(sky_magnitude) + gain - (
         magnitude + extinction(target.altitude) + _spread(target, magnification)
     )

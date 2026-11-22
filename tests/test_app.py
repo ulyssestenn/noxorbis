@@ -253,7 +253,10 @@ def test_darker_site_lists_what_it_would_add(client, monkeypatch):
     home, there = html.split("With a darker sky")
     assert "91 miles WNW" in there
     assert "21.6 mag/arcsec²" in there
-    assert "mlat=42.7700&amp;mlon=-72.7600" in there        # the map link
+    assert 'href="https://www.google.com/maps/search/?api=1&amp;query=42.7700%2C-72.7600"' in there
+    assert "Explore in Google Maps" in there
+    assert "Get directions" not in there and "openstreetmap.org" not in there
+    assert "in a straight line" in there
     # The Orion Nebula is beyond the naked eye from the suburbs, but not from there.
     assert "Great Orion Nebula" not in home
     assert "Great Orion Nebula" in there
@@ -398,7 +401,18 @@ def test_observing_window_and_equipment_expectations_are_available_without_javas
     assert "do not resolve the rings" in html
     assert data["sites"]["home"]["window"]["available"]
     assert data["sites"]["home"]["window"]["has_forecast"]
-    assert "109 Messier entries" in html
+    assert "110 Messier entries" in html
+
+
+def test_missing_catalog_magnitudes_have_honest_estimate_labels_and_sources(client, monkeypatch):
+    monkeypatch.setattr(geocode, "timezone_at", lambda *args: "Australia/Sydney")
+    status, html = page(client, "/sky?lat=-33.87&lon=151.21&date=2026-05-15&sky=dark")
+    assert status == 200
+    assert "Jewel Box Cluster" in html and "Southern Pleiades" in html
+    assert "≈4.2</abbr>" in html and "≈1.9</abbr>" in html
+    assert "The OpenNGC magnitude is unavailable." in html
+    assert 'href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-94/"' in html
+    assert "missing measurements are not filled in as facts" in html
 
 
 def test_overcast_page_does_not_recommend_an_observing_window(client, monkeypatch):

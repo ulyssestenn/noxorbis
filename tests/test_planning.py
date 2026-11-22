@@ -87,6 +87,25 @@ def test_the_moon_is_a_useful_fallback_when_nothing_else_is_within_reach():
     assert recommend(n)["targets"][0]["id"] == "Moon"
 
 
+def test_a_missing_measurement_can_use_a_sourced_estimate_in_ranking_and_planning():
+    n = night(magnitude=None, kind="Open cluster")
+    target = n.targets[0]
+    target.id = "Documented cluster"
+    # Being present in the catalog does not by itself mean it is visible.
+    assert not recommend(n)["available"]
+    assert not ranking.rank(n, ranking.EQUIPMENT["eye"], 0).sightings
+    target.details = {"magnitude_estimate": 4.2, "observing_source": "https://example.org/guide"}
+    assert recommend(n)["available"]
+    sighting = ranking.rank(n, ranking.EQUIPMENT["eye"], 0).sightings[0]
+    assert sighting.magnitude is None and sighting.details["magnitude_estimate"] == 4.2
+    target.magnitude = 20  # the adopted estimate is intentional, not just a null fallback
+    assert recommend(n)["available"]
+    assert ranking.rank(n, ranking.EQUIPMENT["eye"], 0).sightings
+    # The same estimate still has to pass the actual sky/equipment model.
+    assert not planning.recommend(n, ranking.EQUIPMENT["eye"], 1e5)["available"]
+    assert not ranking.rank(n, ranking.EQUIPMENT["eye"], 1e5).sightings
+
+
 @pytest.mark.parametrize("problem", ["daylight", "below horizon", "too faint"])
 def test_no_window_when_there_are_no_observable_targets(problem):
     n = night()

@@ -385,6 +385,9 @@ def _deep_sky_targets(earth, t, latitude, longitude, after_dusk):
                 altitude=altitude[i],
                 azimuth=azimuth[i],
                 min_altitude=DEEP_SKY_MIN_ALTITUDE,
+                details={k: obj[k] for k in (
+                    "magnitude_estimate", "observing_source", "observing_source_label", "observing_note"
+                ) if k in obj},
             )
         )
     return targets

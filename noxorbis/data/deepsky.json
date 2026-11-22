@@ -2,7 +2,7 @@
  "source": "OpenNGC (https://github.com/mattiaverga/OpenNGC)",
  "license": "CC-BY-SA-4.0",
  "database_date": "20260501",
- "selection": "Messier entries available in OpenNGC plus other objects of magnitude <= 7.0",
+ "selection": "Messier entries, eligible objects of magnitude <= 7.0, and documented amateur visual targets from amateur_targets.json",
  "objects": [
   {
    "id": "ESO056-115",
@@ -31,6 +31,25 @@
     150.0
    ],
    "surface_brightness": null
+  },
+  {
+   "id": "IC 2602",
+   "name": "Southern Pleiades",
+   "type": "Open cluster",
+   "constellation": "Car",
+   "ra_hours": 10.71596,
+   "dec_degrees": -64.3942,
+   "magnitude": null,
+   "size_arcmin": [
+    48.0,
+    null
+   ],
+   "surface_brightness": null,
+   "catalog_name": "IC2602",
+   "magnitude_estimate": 1.9,
+   "observing_source": "https://astropixels.com/openclusters/IC2602-EDF21-C01.html",
+   "observing_source_label": "Fred Espenak's AstroPixels catalog",
+   "observing_note": "A large southern star cluster around Theta Carinae. Binoculars or a low-power, wide-field eyepiece suit the spread of stars better than high magnification."
   },
   {
    "id": "NGC 292",
@@ -367,6 +386,25 @@
     null
    ],
    "surface_brightness": null
+  },
+  {
+   "id": "NGC 4755",
+   "name": "Jewel Box Cluster",
+   "type": "Open cluster",
+   "constellation": "Cru",
+   "ra_hours": 12.89363,
+   "dec_degrees": -60.3563,
+   "magnitude": null,
+   "size_arcmin": [
+    7.8,
+    null
+   ],
+   "surface_brightness": null,
+   "catalog_name": "NGC4755",
+   "magnitude_estimate": 4.2,
+   "observing_source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-94/",
+   "observing_source_label": "NASA observing guide",
+   "observing_note": "A southern cluster that can look like one star to the eye. Binoculars separate members; a telescope gives a richer view with contrasting stellar colors."
   },
   {
    "id": "IC 2581",
@@ -2399,6 +2437,25 @@
    "surface_brightness": null
   },
   {
+   "id": "NGC 253",
+   "name": "Sculptor Galaxy",
+   "type": "Galaxy",
+   "constellation": "Scl",
+   "ra_hours": 0.79253,
+   "dec_degrees": -25.2882,
+   "magnitude": 11.11,
+   "size_arcmin": [
+    26.79,
+    4.58
+   ],
+   "surface_brightness": 22.42,
+   "catalog_name": "NGC0253",
+   "magnitude_estimate": 7.6,
+   "observing_source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-65/",
+   "observing_source_label": "NASA observing guide",
+   "observing_note": "An elongated glow, best in a dark sky. Low altitude can hide it from northern locations even when the catalog brightness sounds promising."
+  },
+  {
    "id": "M54",
    "name": null,
    "type": "Globular cluster",
@@ -2483,6 +2540,25 @@
    "surface_brightness": null
   },
   {
+   "id": "NGC 7009",
+   "name": "Saturn Nebula",
+   "type": "Planetary nebula",
+   "constellation": "Aqr",
+   "ra_hours": 21.06966,
+   "dec_degrees": -11.3632,
+   "magnitude": 8.0,
+   "size_arcmin": [
+    0.7,
+    0.52
+   ],
+   "surface_brightness": null,
+   "catalog_name": "NGC7009",
+   "magnitude_estimate": 8.0,
+   "observing_source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-55/",
+   "observing_source_label": "NASA observing guide",
+   "observing_note": "Expect a small, possibly elongated patch in a telescope. The faint extensions that give it its name are harder than detecting the nebula itself."
+  },
+  {
    "id": "M32",
    "name": null,
    "type": "Galaxy",
@@ -2523,6 +2599,25 @@
     null
    ],
    "surface_brightness": null
+  },
+  {
+   "id": "NGC 6543",
+   "name": "Cat's Eye Nebula",
+   "type": "Planetary nebula",
+   "constellation": "Dra",
+   "ra_hours": 17.97594,
+   "dec_degrees": 66.6332,
+   "magnitude": 9.01,
+   "size_arcmin": [
+    0.9,
+    null
+   ],
+   "surface_brightness": null,
+   "catalog_name": "NGC6543",
+   "magnitude_estimate": 8.2,
+   "observing_source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-6/",
+   "observing_source_label": "NASA observing guide",
+   "observing_note": "A compact nebula for a backyard telescope. Higher magnification helps distinguish its small disk from a star; the intricate photographic structure is much harder to see."
   },
   {
    "id": "M94",
@@ -2579,6 +2674,25 @@
     5.11
    ],
    "surface_brightness": 22.22
+  },
+  {
+   "id": "NGC 7662",
+   "name": "Blue Snowball Nebula",
+   "type": "Planetary nebula",
+   "constellation": "And",
+   "ra_hours": 23.43164,
+   "dec_degrees": 42.5349,
+   "magnitude": 8.3,
+   "size_arcmin": [
+    0.28,
+    null
+   ],
+   "surface_brightness": null,
+   "catalog_name": "NGC7662",
+   "magnitude_estimate": 8.3,
+   "observing_source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-22/",
+   "observing_source_label": "NASA observing guide",
+   "observing_note": "At low magnification it can look like a star. Higher power helps reveal the small nebular disk; its central star is beyond a typical home telescope."
   },
   {
    "id": "M69",
@@ -2735,6 +2849,25 @@
    "surface_brightness": null
   },
   {
+   "id": "NGC 6826",
+   "name": "Blinking Planetary Nebula",
+   "type": "Planetary nebula",
+   "constellation": "Cyg",
+   "ra_hours": 19.7467,
+   "dec_degrees": 50.525,
+   "magnitude": 9.44,
+   "size_arcmin": [
+    0.42,
+    null
+   ],
+   "surface_brightness": null,
+   "catalog_name": "NGC6826",
+   "magnitude_estimate": 8.8,
+   "observing_source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-15/",
+   "observing_source_label": "NASA observing guide",
+   "observing_note": "Looking slightly to the side can make the faint nebulosity easier to notice beside the bright central star. The 'blinking' is a visual effect, not a changing nebula."
+  },
+  {
    "id": "M107",
    "name": null,
    "type": "Globular cluster",
@@ -2789,6 +2922,25 @@
     null
    ],
    "surface_brightness": null
+  },
+  {
+   "id": "NGC 2403",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Cam",
+   "ra_hours": 7.61428,
+   "dec_degrees": 65.6026,
+   "magnitude": 8.43,
+   "size_arcmin": [
+    19.95,
+    10.07
+   ],
+   "surface_brightness": 23.48,
+   "catalog_name": "NGC2403",
+   "magnitude_estimate": 8.9,
+   "observing_source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-7/",
+   "observing_source_label": "NASA observing guide",
+   "observing_note": "An elongated fuzzy patch in binoculars or a telescope under suitable skies. Detecting the galaxy does not imply seeing its individual star-forming regions."
   },
   {
    "id": "M66",
@@ -2973,6 +3125,25 @@
    "surface_brightness": 22.61
   },
   {
+   "id": "NGC 7331",
+   "name": null,
+   "type": "Galaxy",
+   "constellation": "Peg",
+   "ra_hours": 22.61778,
+   "dec_degrees": 34.4155,
+   "magnitude": 9.41,
+   "size_arcmin": [
+    9.27,
+    3.76
+   ],
+   "surface_brightness": 23.08,
+   "catalog_name": "NGC7331",
+   "magnitude_estimate": 9.5,
+   "observing_source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-30/",
+   "observing_source_label": "NASA observing guide",
+   "observing_note": "Look for a faint oval with a brighter center. Dark skies help show more than the core; the nearby small galaxies in photographs are much harder targets."
+  },
+  {
    "id": "M90",
    "name": null,
    "type": "Galaxy",
@@ -2999,6 +3170,25 @@
     3.21
    ],
    "surface_brightness": 22.71
+  },
+  {
+   "id": "NGC 4565",
+   "name": "Needle Galaxy",
+   "type": "Galaxy",
+   "constellation": "Com",
+   "ra_hours": 12.60577,
+   "dec_degrees": 25.9877,
+   "magnitude": 10.86,
+   "size_arcmin": [
+    16.75,
+    2.89
+   ],
+   "surface_brightness": 23.75,
+   "catalog_name": "NGC4565",
+   "magnitude_estimate": 9.6,
+   "observing_source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-38/",
+   "observing_source_label": "NASA observing guide",
+   "observing_note": "A thin gray streak with a brighter middle in a small telescope under good skies. Its dust lane is a more demanding observation than the galaxy's outline."
   },
   {
    "id": "M95",
@@ -3153,6 +3343,25 @@
     4.38
    ],
    "surface_brightness": 23.17
+  },
+  {
+   "id": "M102",
+   "name": "Spindle Galaxy (NGC 5866)",
+   "type": "Galaxy",
+   "constellation": "Dra",
+   "ra_hours": 15.10819,
+   "dec_degrees": 55.7632,
+   "magnitude": 9.89,
+   "size_arcmin": [
+    6.31,
+    2.72
+   ],
+   "surface_brightness": 23.4,
+   "catalog_name": "NGC5866",
+   "magnitude_estimate": 10.7,
+   "observing_source": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-102/",
+   "observing_source_label": "NASA observing guide",
+   "observing_note": "Using NGC 5866 for the historically disputed M102 identification, as in NASA's Messier guide. A small telescope can show its spindle-shaped glow under good conditions."
   },
   {
    "id": "M98",

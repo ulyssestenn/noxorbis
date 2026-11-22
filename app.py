@@ -52,6 +52,7 @@ def template_helpers():
         "about_url": links.about_url,
         "object_details_link": links.details_link,
         "chart_url": links.chart_url,
+        "area_map_url": links.area_map_url,
         "appearance_description": appearance.describe,
         "catalog_coverage": catalog.coverage,
         "equipment_choices": ranking.EQUIPMENT,

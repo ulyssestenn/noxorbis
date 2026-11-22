@@ -1,4 +1,4 @@
-"""Find a darker sky within driving distance.
+"""Find a darker sky within a chosen straight-line radius.
 
 The light pollution atlas covers the whole neighbourhood, so finding dark
 sky nearby is a search: look at every atlas point within the chosen distance

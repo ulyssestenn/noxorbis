@@ -88,6 +88,12 @@ def sighting(target_id="M31", azimuth=274.8, altitude=72.67):
     )
 
 
+def test_area_map_opens_the_pin_for_exploring_in_google_maps():
+    url = urlparse(links.area_map_url(-33.8688, 151.2093))
+    assert url.netloc == "www.google.com" and url.path == "/maps/search/"
+    assert parse_qs(url.query) == {"api": ["1"], "query": ["-33.8688,151.2093"]}
+
+
 def test_chart_url_is_set_to_the_place_time_and_direction():
     url = urlparse(links.chart_url(sighting(), 42.3601, -71.0589))
     assert url.netloc == "stellarium-web.org"

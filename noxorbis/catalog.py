@@ -63,5 +63,6 @@ def coverage():
     return {
         "deep_sky": len(objects), "messier": len(messier),
         "additional": len(objects) - len(messier), "stars": star_count,
+        "curated": sum("observing_source" in o for o in objects),
         "missing_messier": [f"M{i}" for i in range(1, 111) if f"M{i}" not in messier],
     }
