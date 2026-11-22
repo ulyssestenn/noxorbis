@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import catalog, links, ranking, sky
+from . import appearance, catalog, links, ranking, sky
 
 OVERCAST = 0.90
 DATA_FILE = Path(__file__).parent / "data" / "stars.json"
@@ -48,6 +48,7 @@ def frame(latitude, longitude, moment, equipment, sky_ratio, cloud=None):
         "moon_phase": night.moon_phase,
         "moon_illumination": round(night.moon_illumination, 3),
         "moon_altitude": round(float(night.moon_altitude[0]), 1),
+        "star_appearance": appearance.describe("", "Star"),
     }
     if result["overcast"] or result["daylight"]:
         return result
@@ -66,11 +67,13 @@ def frame(latitude, longitude, moment, equipment, sky_ratio, cloud=None):
     visible = (altitude > 0) & (margin >= 0)
     for index in np.flatnonzero(visible):
         hip, _, _, magnitude, name, _ = stars[index]
+        about = links.details_link(f"HIP{hip}", name)
         result["stars"].append({
             "id": f"HIP{hip}", "name": name or f"HIP {hip}",
             "kind": "Star", "altitude": round(float(altitude[index]), 3),
             "azimuth": round(float(azimuth[index]), 3), "magnitude": magnitude,
             "margin": round(float(margin[index]), 2), "named": bool(name),
+            "about": about["url"], "about_label": about["label"], "about_source": about["source"],
         })
     # A guide line is drawn only when both of its actual stars are visible.
     for a, b, constellation in data["lines"]:
@@ -82,12 +85,15 @@ def frame(latitude, longitude, moment, equipment, sky_ratio, cloud=None):
 
     clouds = None if cloud is None else np.array([cloud])
     for sighting in ranking.rank(night, equipment, sky_ratio, clouds).sightings:
+        about = links.details_link(sighting.id, sighting.name)
         result["targets"].append({
             "id": sighting.id, "name": sighting.name or sighting.id,
             "kind": sighting.kind, "altitude": round(sighting.best_altitude, 3),
             "azimuth": round(sighting.best_azimuth, 3), "direction": sighting.best_direction,
             "magnitude": sighting.magnitude, "rating": sighting.rating,
-            "score": sighting.score, "about": links.about_url(sighting.id, sighting.name),
+            "score": sighting.score, "about": about["url"],
+            "about_label": about["label"], "about_source": about["source"],
             "chart": links.chart_url(sighting, latitude, longitude),
+            "appearance": appearance.describe(sighting.id, sighting.kind, equipment.key, sighting.rating),
         })
     return result

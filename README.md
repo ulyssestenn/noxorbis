@@ -75,11 +75,71 @@ calls. The page supplies sky brightness and forecast samples; the browser
 debounces requests, cancels superseded requests, and caches recent frames.
 No per-user server session or browser astronomy dependency is needed.
 
+## Planning an observing session
+
+The results page recommends one continuous hour, or the longest shorter
+opportunity if no full hour is available. It compares the combined scores of
+up to five of the strongest reachable targets at each time sample. These
+scores use the same altitude, twilight, moonlight, light-pollution and
+equipment model as the observing list, scaled by the forecast clear fraction.
+Times with 90% or greater forecast cloud cover are excluded. The Moon is used
+as a fallback target when nothing else is within reach, so its brightness
+does not reward a moonlit session over a moonless one.
+
+The card identifies useful targets, cloud expectations and whether the Moon
+is above the horizon. Without a usable forecast, it explicitly assumes clear
+skies. If every interval is overcast or no targets are observable, it offers
+no session. **Show on map** jumps to a representative best moment inside the
+window. Switching sites updates the recommendation for that site and its
+forecast. Durations use real elapsed time, with timezone abbreviations shown
+at both ends of a session that crosses a clock change.
+
+**What to expect** provides curated visual descriptions for naked eyes,
+10×50 binoculars and the assumed 150 mm telescope. Descriptions are available
+in the observing list without JavaScript and in the map's object details.
+They describe typical impressions and flag targets near the visibility
+limit; resolved detail depends on magnification, steady air and experience.
+Background guidance includes NASA's
+[binocular observing guide](https://science.nasa.gov/solar-system/skywatching/night-sky-network/binoculars-a-great-first-telescope/)
+and [skywatching FAQ](https://science.nasa.gov/skywatching/faq/).
+
+## Catalog selection and object links
+
+The bundled starter list contains 227 deep-sky objects: 109 Messier entries
+and 118 additional objects. `scripts/build_catalog.py` reads the OpenNGC
+database bundled with `pyongc`, keeps supported object types with a known
+magnitude, and includes entries marked as Messier regardless of brightness.
+Other eligible clusters, galaxies and nebulae must have magnitude <= 7.0.
+Visual magnitude is preferred; blue magnitude is used when visual is absent.
+Duplicates, nonexistent objects, individual stars and non-Messier double
+stars/dark nebulae are excluded by the selection rules.
+
+M102 is a known gap: NGC 5866 is not marked as Messier in the bundled database
+and is too faint for the non-Messier cutoff. The list therefore does not
+contain all 110 Messier numbers. Many fainter non-Messier telescope targets
+are also outside this starter selection. The Moon and seven planets are
+calculated separately from JPL DE421; the 5,044 chart stars form a separate
+naked-eye navigation background. The results page explains this coverage.
+
+Wikipedia links are verified offline using its read-only API, including
+redirects and disambiguation checks. A named star's article must contain its
+HIP number, preventing ambiguous names from being linked to the wrong star.
+`noxorbis/data/object_links.json` records the audit date and verified titles;
+`python scripts/check_object_links.py` regenerates it. The shipped audit
+verified 228 target links and 359 named-star links. Seven deep-sky objects and
+134 named stars without a confirmed article use a clearly labeled SIMBAD
+record instead. Unnamed chart stars also link to their HIP records in SIMBAD.
+Catalog links use the official CfA Harvard mirror.
+No Wikipedia or SIMBAD request is made while rendering the app; users open
+external pages only by choosing a link. Article text is not bundled.
+
 ## Layout
 
 - `app.py`: the Flask routes
 - `noxorbis/sky.py`: where everything is in the sky (Skyfield + JPL DE421)
 - `noxorbis/ranking.py`: the visibility model that scores and ranks targets
+- `noxorbis/planning.py`: the recommended continuous observing window
+- `noxorbis/appearance.py`: equipment-specific visual expectations
 - `noxorbis/skymap.py`, `static/sky-map.js`: filtered chart frames and the local SVG renderer
 - `noxorbis/lightpollution.py`: sky brightness at a location (Light Pollution Atlas)
 - `noxorbis/darksites.py`: search for a darker sky within driving distance
@@ -90,6 +150,7 @@ No per-user server session or browser astronomy dependency is needed.
 - `noxorbis/catalog.py`, `noxorbis/data/deepsky.json`: the deep-sky catalog
 - `scripts/build_catalog.py`: regenerates the catalog from OpenNGC
 - `scripts/build_stars.py`: regenerates the bundled star and constellation data
+- `scripts/check_object_links.py`: verifies article links and star identities
 - `templates/`, `static/`: the pages, their stylesheet, and the script behind
   "Use my location"
 - `tests/`: pytest suite

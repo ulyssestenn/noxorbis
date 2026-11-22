@@ -389,3 +389,24 @@ def test_map_json_cannot_inject_a_script(client):
     _, html = page(client, '/sky?lat=0&lon=0&tz=UTC&name=</script><script>alert(1)</script>&date=2026-01-15')
     assert "</script><script>alert(1)</script>" not in html
     assert map_data(html)["sites"]["home"]["label"] == "</script><script>alert(1)</script>"
+
+
+def test_observing_window_and_equipment_expectations_are_available_without_javascript(client):
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15&equipment=binoculars")
+    data = map_data(html)
+    assert "Best observing window" in html and "What to expect" in html
+    assert "do not resolve the rings" in html
+    assert data["sites"]["home"]["window"]["available"]
+    assert data["sites"]["home"]["window"]["has_forecast"]
+    assert "109 Messier entries" in html
+
+
+def test_overcast_page_does_not_recommend_an_observing_window(client, monkeypatch):
+    def overcast(lat, lon, start, end):
+        f = clear_forecast(lat, lon, start, end)
+        f.cloud_cover = [100] * len(f.times)
+        return f
+    monkeypatch.setattr(weather, "forecast", overcast)
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15")
+    assert not map_data(html)["sites"]["home"]["window"]["available"]
+    assert "No observing window expected" in html

@@ -71,6 +71,16 @@
 .map-note { border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1.25rem; }
 .map-jump { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 0.15em; font: inherit; cursor: pointer; }
 .object-links { align-items: center; flex-wrap: wrap; }
+.observing-window { margin-top: 2rem; padding: 1rem 1.25rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--bg-raised); }
+.window-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.window-heading h2 { margin: 0; }
+.window-time { color: var(--accent); font-size: 1.15rem; font-weight: 600; }
+.window-weather { color: var(--text-muted); }
+.object-expectation { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem; max-width: 28rem; }
+.object-expectation summary { cursor: pointer; color: var(--text); }
+.object-expectation p { white-space: normal; margin: 0.5rem 0; }
+.map-expectation { border-top: 1px solid var(--border); padding-top: 0.75rem; color: var(--text-muted); }
+.map-expectation strong { color: var(--text); }
 @media (max-width: 760px) {
     .map-layout { grid-template-columns: minmax(0, 1fr); }
     .sky-map { padding: 0.8rem; }

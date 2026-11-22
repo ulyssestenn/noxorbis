@@ -1,0 +1,14 @@
+<section id="observing-window" class="observing-window" aria-labelledby="window-heading">
+    <div class="window-heading">
+        <h2 id="window-heading">Best observing window</h2>
+        <button type="button" id="map-window" class="secondary" hidden>Show on map</button>
+    </div>
+    <p id="window-time" class="window-time" {% if not observing_window.available %}hidden{% endif %}>{{ observing_window.time_label }}</p>
+    <p id="window-summary">{{ observing_window.summary }}</p>
+    <p id="window-targets" {% if not observing_window.targets %}hidden{% endif %}>
+        {% if observing_window.targets %}Good targets:
+        {% for target in observing_window.targets %}{{ target.name }}{{ ', ' if not loop.last else '.' }}{% endfor %}{% endif %}
+    </p>
+    <p id="window-weather" class="window-weather">{{ observing_window.weather_note }}</p>
+    <p id="window-moon" class="section-note" {% if not observing_window.moon_note %}hidden{% endif %}>{{ observing_window.moon_note }}</p>
+</section>

@@ -77,6 +77,13 @@ test('map controls, darker-site gains, selection, weather and retries work toget
         assert.equal(get('sky-map').hidden, false);
         assert.ok(document.querySelectorAll('.map-star').length > 400);
         assert.match(get('map-weather').textContent, /20%.*gaps/);
+        const config = JSON.parse(get('sky-map-data').textContent);
+        const homePlan = config.sites.home.window;
+        assert.ok(homePlan.available);
+        assert.equal(get('window-time').textContent, homePlan.time_label);
+        get('map-window').click(); await waitFor(settled);
+        const chartInstant = config.times[Number(get('map-time').value)];
+        assert.equal(Date.parse(chartInstant), Date.parse(homePlan.at));
 
         // Layer controls change presentation without changing conditions or
         // hiding the Moon, planets or navigation stars.
@@ -112,6 +119,8 @@ test('map controls, darker-site gains, selection, weather and retries work toget
 
         get('map-site').value = 'dark'; change('map-site');
         await waitFor(settled);
+        assert.equal(get('window-time').textContent, config.sites.dark.window.time_label);
+        assert.match(get('window-heading').textContent, /darker location/);
         assert.equal(document.querySelectorAll('.map-deepsky').length, 0);
         get('map-deepsky').checked = true; change('map-deepsky');
         get('map-new').checked = true; change('map-new');
@@ -124,6 +133,15 @@ test('map controls, darker-site gains, selection, weather and retries work toget
         assert.notEqual(get('map-clock').textContent, time);
         get('map-object').value = 'Jupiter'; change('map-object');
         assert.match(get('map-detail').textContent, /Jupiter.*above the horizon/s);
+        assert.match(get('map-detail').textContent, /What to expect/);
+        assert.match(get('map-detail').textContent, /cloud belts.*optical aid/);
+        const namedStar = [...get('map-object').querySelectorAll('optgroup[label="Named stars"] option')]
+            .find(o => o.value === 'HIP11767');
+        assert.ok(namedStar);
+        get('map-object').value = namedStar.value; change('map-object');
+        const starLink = [...get('map-detail').querySelectorAll('a')].find(a => a.textContent === 'About');
+        assert.equal(starLink.href, 'https://en.wikipedia.org/wiki/Polaris');
+        assert.match(get('map-detail').textContent, /point of light/);
         get('map-zoom-in').click();
         assert.notEqual(get('sky-chart').getAttribute('viewBox'), '0 0 600 600');
         get('map-rotate-left').click();

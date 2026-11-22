@@ -2,7 +2,7 @@
  "source": "OpenNGC (https://github.com/mattiaverga/OpenNGC)",
  "license": "CC-BY-SA-4.0",
  "database_date": "20260501",
- "selection": "All Messier objects plus other objects of magnitude <= 7.0",
+ "selection": "Messier entries available in OpenNGC plus other objects of magnitude <= 7.0",
  "objects": [
   {
    "id": "ESO056-115",
