@@ -77,6 +77,15 @@ No per-user server session or browser astronomy dependency is needed.
 
 ## Planning an observing session
 
+The nightly summary illustrates the Moon's illuminated fraction at local
+midnight, alongside its phase name and percentage. The SVG uses an elliptical
+terminator and reverses the conventional orientation in southern locations;
+it is labeled as an illustration, since the apparent tilt changes through
+the night. The picture stays fixed while the map slider moves the Moon's
+position. Brief guidance explains that a fuller Moon hides fainter objects
+while above the horizon; the existing visibility model already includes
+its illumination, altitude and angular separation from each target.
+
 The results page recommends one continuous hour, or the longest shorter
 opportunity if no full hour is available. It compares the combined scores of
 up to five of the strongest reachable targets at each time sample. These

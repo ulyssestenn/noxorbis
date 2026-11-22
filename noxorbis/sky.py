@@ -118,6 +118,7 @@ class Night:
     dark_until: datetime | None
     darkness: str | None         # "astronomical", "nautical", "civil" or None
     targets: list[Target]
+    moon_phase_angle: float | None = None   # 0=new, 90=first quarter, 180=full
 
     @property
     def after_dusk(self):
@@ -215,6 +216,7 @@ def observe_night(latitude, longitude, date, tz_name="UTC"):
         dark_until=local_time(dark_until) if dark_until is not None else None,
         darkness=darkness,
         targets=targets,
+        moon_phase_angle=float(phase_angle),
     )
 
 
@@ -246,6 +248,7 @@ def observe_moment(latitude, longitude, moment):
         moon_azimuth=moon_az.degrees, moon_phase=phase, moon_illumination=illumination,
         sunset=None, sunrise=None, dark_from=None, dark_until=None,
         darkness="civil" if after_dusk.any() else None, targets=targets,
+        moon_phase_angle=phase_angle,
     )
 
 

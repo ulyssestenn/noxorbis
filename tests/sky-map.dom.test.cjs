@@ -77,6 +77,7 @@ test('map controls, darker-site gains, selection, weather and retries work toget
         assert.equal(get('sky-map').hidden, false);
         assert.ok(document.querySelectorAll('.map-star').length > 400);
         assert.match(get('map-weather').textContent, /20%.*gaps/);
+        const nightlyMoonPicture = document.querySelector('.moon-phase-picture').outerHTML;
         const config = JSON.parse(get('sky-map-data').textContent);
         const homePlan = config.sites.home.window;
         assert.ok(homePlan.available);
@@ -131,6 +132,7 @@ test('map controls, darker-site gains, selection, weather and retries work toget
         const time = get('map-clock').textContent;
         get('map-later').click(); await waitFor(settled);
         assert.notEqual(get('map-clock').textContent, time);
+        assert.equal(document.querySelector('.moon-phase-picture').outerHTML, nightlyMoonPicture);
         get('map-object').value = 'Jupiter'; change('map-object');
         assert.match(get('map-detail').textContent, /Jupiter.*above the horizon/s);
         assert.match(get('map-detail').textContent, /What to expect/);

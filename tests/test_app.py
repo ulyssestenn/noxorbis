@@ -76,6 +76,24 @@ def test_each_object_links_to_a_description_and_a_sky_chart(client):
     ) in html
 
 
+@pytest.mark.parametrize("day", ["2026-01-03", "2026-01-10", "2026-01-18", "2026-01-26"])
+def test_the_nightly_moon_picture_has_an_accessible_phase_and_explains_moonlight(client, day):
+    from xml.etree import ElementTree as ET
+    from noxorbis import sky
+
+    status, html = page(client, f"/sky?location=Boston&date={day}")
+    assert status == 200
+    night = sky.observe_night(BOSTON.latitude, BOSTON.longitude, datetime.fromisoformat(day).date(), BOSTON.timezone)
+    svg = ET.fromstring(re.search(r'<svg class="moon-phase-picture".*?</svg>', html, re.S).group())
+    assert svg.attrib["role"] == "img"
+    assert svg.find("title").text == f"{night.moon_phase}, {round(night.moon_illumination * 100)}% illuminated"
+    assert svg.find("desc").text.startswith("Phase illustration for this night at local midnight")
+    assert len(svg.findall(".//clipPath/path")) == 1
+    assert "A fuller Moon brightens the sky" in html
+    assert "while it is above the horizon" in html
+    assert "Moonlight is included in your visibility estimates" in html
+
+
 def test_object_without_a_wikipedia_page_still_gets_a_sky_chart(client):
     # NGC 2343 is an open cluster in Monoceros with no article of its own.
     _, html = page(client, "/sky?location=Boston&date=2026-01-15&equipment=telescope&sky=dark")
