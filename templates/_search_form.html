@@ -23,15 +23,6 @@
         </select>
     </label>
     <label class="field">
-        <span>Sky</span>
-        <select name="sky">
-            <option value="auto" {% if sky_choice == "auto" %}selected{% endif %}>Look it up</option>
-            {% for key, (label, magnitude) in sky_presets.items() %}
-            <option value="{{ key }}" {% if key == sky_choice %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-    </label>
-    <label class="field">
         <span>Willing to travel</span>
         <select name="travel">
             {% for miles in travel_choices %}
@@ -42,4 +33,20 @@
         </select>
     </label>
     <button type="submit">Show the sky</button>
+    <details class="search-advanced" {% if sky_choice != "auto" %}open{% endif %}>
+        <summary>Advanced settings{% if sky_choice != "auto" %} <span>· light-pollution override active</span>{% endif %}</summary>
+        <div class="advanced-fields">
+            <label class="field" for="sky-override">
+                <span>Light-pollution override</span>
+                <select id="sky-override" name="sky" aria-describedby="sky-override-note">
+                    <option value="auto" {% if sky_choice == "auto" %}selected{% endif %}>Automatic—from location</option>
+                    {% for key, (label, magnitude) in sky_presets.items() %}
+                    <option value="{{ key }}" {% if key == sky_choice %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <p id="sky-override-note" class="section-note">Light pollution is normally estimated from your location.
+                Override it if nearby lights differ from the atlas estimate, or the atlas is unavailable.</p>
+        </div>
+    </details>
 </form>

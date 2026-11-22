@@ -39,6 +39,18 @@ object selection, zoom, rotation, and links from the observing list. The chart
 looks upward: overhead is at the center, the horizon at the edge, north at
 the top and east on the left before rotation. Drag to pan when zoomed in.
 
+The main search uses location-based light pollution automatically. A manual
+light-pollution override remains under **Advanced settings** for unusual local
+lighting or an unavailable atlas. An active override is shown explicitly and
+the advanced section opens so it is easy to return to automatic lookup.
+
+**Deep-sky objects** are shown by default as small outline diamonds. They
+can be hidden independently of the Moon, planets and background stars.
+**Deep-sky labels** are off by default; a selected object is always named.
+Selecting a deep-sky object or using its **Show on map** link enables the
+layer if needed. Layer choices survive time and location changes within the
+page, and changing them does not request another sky calculation.
+
 Background stars are naked-eye landmarks, from a bundled catalog of 5,044
 stars to magnitude 6. Highlighted targets use the selected equipment. Both
 are filtered for light pollution, twilight, atmospheric extinction and

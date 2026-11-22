@@ -50,7 +50,7 @@ def test_home_page_has_the_search_form(client):
     assert status == 200
     for field in ('name="location"', 'name="date"', 'name="equipment"', 'name="sky"', 'name="travel"'):
         assert field in html
-    for option in ("Naked eye", "Binoculars", "Telescope", "Look it up", "City centre"):
+    for option in ("Naked eye", "Binoculars", "Telescope", "Automatic—from location", "City centre"):
         assert option in html
 
 

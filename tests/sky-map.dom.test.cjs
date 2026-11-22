@@ -58,9 +58,11 @@ test('map controls, darker-site gains, selection, weather and retries work toget
     const change = id => get(id).dispatchEvent(new window.Event('change', {bubbles: true}));
     const settled = () => !get('sky-map').hasAttribute('aria-busy');
     let mode = 'normal';
+    let fetches = 0;
     window.matchMedia = () => ({matches: true});
     window.HTMLElement.prototype.scrollIntoView = () => {};
     window.fetch = async url => {
+        fetches++;
         if (mode === 'error') throw new Error('Service unavailable');
         const parsed = new URL(url, 'http://noxorbis.test');
         if (mode === 'overcast') parsed.searchParams.set('cloud', '1');
@@ -76,8 +78,42 @@ test('map controls, darker-site gains, selection, weather and retries work toget
         assert.ok(document.querySelectorAll('.map-star').length > 400);
         assert.match(get('map-weather').textContent, /20%.*gaps/);
 
+        // Layer controls change presentation without changing conditions or
+        // hiding the Moon, planets or navigation stars.
+        const starCount = document.querySelectorAll('.map-star').length;
+        const planetCount = document.querySelectorAll('circle.map-target').length;
+        const deepMarkers = [...document.querySelectorAll('.map-deepsky')];
+        assert.ok(deepMarkers.length > 0);
+        const deepIds = new Set(deepMarkers.map(m => m.closest('.map-marker').dataset.object));
+        const deepLabels = () => [...document.querySelectorAll('.map-target-label')].filter(n => deepIds.has(n.textContent));
+        const requestsBeforeLayers = fetches;
+        assert.equal(get('map-deepsky').checked, true);
+        assert.equal(get('map-deepsky-labels').checked, false);
+        assert.equal(deepLabels().length, 0);
+        get('map-deepsky-labels').checked = true; change('map-deepsky-labels');
+        assert.ok(deepLabels().length > 0);
+        get('map-deepsky-labels').checked = false; change('map-deepsky-labels');
+        get('map-deepsky').checked = false; change('map-deepsky');
+        assert.equal(document.querySelectorAll('.map-deepsky').length, 0);
+        assert.equal(get('map-deepsky-labels').disabled, true);
+        assert.equal(document.querySelectorAll('.map-star').length, starCount);
+        assert.equal(document.querySelectorAll('circle.map-target').length, planetCount);
+        const selectedDeep = [...deepIds][0];
+        get('map-object').value = selectedDeep; change('map-object');
+        assert.equal(get('map-deepsky').checked, true);
+        assert.equal(get('map-deepsky-labels').checked, false);
+        assert.ok([...document.querySelectorAll('.map-target-label')].some(n => n.textContent === selectedDeep));
+        assert.equal(fetches, requestsBeforeLayers);
+        get('map-deepsky').checked = false; change('map-deepsky');
+        document.querySelector(`.map-jump[data-map-site="home"][data-map-object="${selectedDeep}"]`).click();
+        await waitFor(settled);
+        assert.equal(get('map-deepsky').checked, true);
+        get('map-deepsky').checked = false; change('map-deepsky');
+
         get('map-site').value = 'dark'; change('map-site');
         await waitFor(settled);
+        assert.equal(document.querySelectorAll('.map-deepsky').length, 0);
+        get('map-deepsky').checked = true; change('map-deepsky');
         get('map-new').checked = true; change('map-new');
         await waitFor(() => settled() && document.querySelectorAll('.map-gain').length > 0);
         assert.ok(document.querySelectorAll('.map-star').length > 1500);
