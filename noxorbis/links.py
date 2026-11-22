@@ -92,6 +92,13 @@ def details_link(target_id, name=None):
     }
 
 
+def area_map_url(latitude, longitude):
+    """Explore the darker area in Google Maps; directions are available there."""
+    return "https://www.google.com/maps/search/?" + urlencode({
+        "api": 1, "query": f"{latitude:.4f},{longitude:.4f}",
+    })
+
+
 def chart_url(sighting, latitude, longitude):
     """A Stellarium Web chart of the sky at the recommended moment.
 

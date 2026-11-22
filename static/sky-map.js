@@ -212,6 +212,12 @@
         const rating = document.createElement("p");
         rating.textContent = object.kind + (object.rating ? ` · ${object.rating} · score ${object.score}` : " · Naked eye");
         detail.append(name, position, rating);
+        if (object.magnitude_estimate != null) {
+            const brightness = document.createElement("p");
+            brightness.textContent = `Approximate observing magnitude ≈${object.magnitude_estimate.toFixed(1)}.` +
+                (object.magnitude == null ? " OpenNGC magnitude unavailable." : "");
+            detail.appendChild(brightness);
+        }
         const visual = object.kind === "Star" ? frame.star_appearance : object.appearance;
         if (visual) {
             const expectation = document.createElement("p");
@@ -221,7 +227,13 @@
             expectation.append(expectationTitle, document.createElement("br"), visual);
             detail.appendChild(expectation);
         }
-        for (const [label, url] of [[object.about_label || "About", object.about], ["Detailed sky chart", object.chart]]) {
+        if (object.observing_note) {
+            const note = document.createElement("p");
+            note.textContent = object.observing_note;
+            detail.appendChild(note);
+        }
+        for (const [label, url] of [[object.about_label || "About", object.about], ["Detailed sky chart", object.chart],
+                                  [object.observing_source_label, object.observing_source]]) {
             if (!url) continue;
             const link = document.createElement("a");
             link.href = url;

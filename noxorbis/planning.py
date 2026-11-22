@@ -42,7 +42,7 @@ def recommend(night, equipment, sky_ratio, cloud_cover=None):
     candidates, rows = [], []
     moon = None
     for target in night.targets:
-        if target.magnitude is None and target.id not in ranking.TYPICAL_MAGNITUDE:
+        if ranking.observing_magnitude(target) is None:
             continue
         margin, _ = ranking.detection_margin(night, target, equipment, sky_ratio)
         up = allowed & (target.altitude >= target.min_altitude) & (margin >= ranking.CHALLENGING)

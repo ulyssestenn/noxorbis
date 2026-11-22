@@ -2,8 +2,10 @@
 
 {% block title %}{{ place.name or "Night sky" }} – {{ night.date | longdate }} – Nox Orbis{% endblock %}
 
-{% macro magnitude(value) %}
-    {%- if value is none -%}–{%- else -%}{{ ("%.1f" | format(value)) | replace("-", "−") }}{%- endif -%}
+{% macro magnitude(value, details) %}
+    {%- if details.magnitude_estimate is defined and details.magnitude_estimate is not none -%}
+        <abbr title="Approximate observing brightness; source under What to expect">≈{{ "%.1f" | format(details.magnitude_estimate) }}</abbr>
+    {%- elif value is none -%}–{%- else -%}{{ ("%.1f" | format(value)) | replace("-", "−") }}{%- endif -%}
 {% endmacro %}
 
 {% macro sightings_table(sightings, latitude, longitude, site_key='home') %}
@@ -43,11 +45,21 @@
                     <details class="object-expectation">
                         <summary>What to expect</summary>
                         <p>{{ appearance_description(s.id, s.kind, equipment, s.rating) }}</p>
+                        {% if s.details.observing_source %}
+                        <p>{{ s.details.observing_note }}</p>
+                        {% if s.details.magnitude_estimate is defined and s.details.magnitude_estimate is not none %}
+                        <p>Uses approximate observing magnitude {{ "%.1f" | format(s.details.magnitude_estimate) }} from
+                            <a href="{{ s.details.observing_source }}" target="_blank" rel="noopener">{{ s.details.observing_source_label }}</a>.
+                            {% if s.magnitude is none %}The OpenNGC magnitude is unavailable.{% endif %}</p>
+                        {% else %}
+                        <p><a href="{{ s.details.observing_source }}" target="_blank" rel="noopener">{{ s.details.observing_source_label }}</a></p>
+                        {% endif %}
+                        {% endif %}
                     </details>
                 </th>
                 <td data-label="Rating"><span class="rating rating-{{ s.rating | lower }}">{{ s.rating }}</span></td>
                 <td data-label="Score" class="number">{{ s.score }}</td>
-                <td data-label="Magnitude" class="number">{{ magnitude(s.magnitude) }}</td>
+                <td data-label="Magnitude" class="number">{{ magnitude(s.magnitude, s.details) }}</td>
                 <td data-label="Best at">{{ s.best_time | clock }}</td>
                 <td data-label="Look">{{ s.best_altitude | round | int }}° up, {{ s.best_direction }}</td>
                 <td data-label="Visible">{{ s.visible_from | clock }} – {{ s.visible_until | clock }}</td>
@@ -183,7 +195,7 @@
     {% set site = darker.site %}
     <p class="darker-summary">
         About <strong>{{ site.distance_miles | round | int }} miles {{ site.direction }}</strong>
-        of here the sky darkens to
+        of here in a straight line the sky darkens to
         <strong>{{ "%.1f" | format(site.brightness.magnitude) }} mag/arcsec²</strong>
         ({{ site.brightness.description | lower }}), against
         {{ "%.1f" | format(sky_brightness.magnitude) }} where you are.
@@ -191,8 +203,8 @@
             {{ "%.3f" | format(site.latitude | abs) }}° {{ "N" if site.latitude >= 0 else "S" }},
             {{ "%.3f" | format(site.longitude | abs) }}° {{ "E" if site.longitude >= 0 else "W" }}
             ·
-            <a href="https://www.openstreetmap.org/?mlat={{ '%.4f' | format(site.latitude) }}&amp;mlon={{ '%.4f' | format(site.longitude) }}#map=10/{{ '%.4f' | format(site.latitude) }}/{{ '%.4f' | format(site.longitude) }}"
-               target="_blank" rel="noopener">See it on a map</a>
+            <a href="{{ area_map_url(site.latitude, site.longitude) }}"
+               target="_blank" rel="noopener">Explore in Google Maps</a>
         </span>
     </p>
     <p class="section-note">
@@ -252,12 +264,16 @@
     <summary>What's in the catalog?</summary>
     {% set coverage = catalog_coverage() %}
     <p>{{ coverage.deep_sky }} deep-sky objects from OpenNGC: {{ coverage.messier }} Messier entries
-        and {{ coverage.additional }} additional objects with cataloged magnitude 7 or brighter.
-        The selection uses visual magnitude where available, otherwise blue magnitude.
+        and {{ coverage.additional }} additional objects. Alongside eligible objects of magnitude 7 or brighter,
+        the selection includes documented targets for binoculars and modest backyard telescopes.
+        {{ coverage.curated }} entries have sourced observing notes and approximate brightness values, marked ≈.
+        Original OpenNGC magnitudes remain separate; missing measurements are not filled in as facts.
+        Other entries use visual magnitude where available, otherwise blue magnitude.
         The Moon and seven planets are calculated separately. The chart also has {{ coverage.stars }} background stars to magnitude 6.</p>
-    <p>This starter catalog omits many fainter non-Messier telescope targets.
+    <p>NGC 5866 is included as M102 following NASA's Messier guide; this historical identification is disputed.
+        This starter catalog still omits many fainter non-Messier telescope targets.
         {% if coverage.missing_messier %}Messier entries absent from the bundled selection: {{ coverage.missing_messier | join(', ') }}.{% endif %}
-        {% if 'M102' in coverage.missing_messier %}The bundled OpenNGC database does not flag NGC 5866 as M102, so the selection rule leaves it out.{% endif %}</p>
+        </p>
 </details>
 <script id="sky-map-data" type="application/json">{{ sky_map | tojson }}</script>
 <script src="{{ url_for('static', filename='sky-map.js') }}" defer></script>

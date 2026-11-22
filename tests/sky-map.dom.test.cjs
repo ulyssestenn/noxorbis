@@ -171,3 +171,40 @@ test('map controls, darker-site gains, selection, weather and retries work toget
         window.close();
     }
 });
+
+test('a target with no catalog magnitude shows its sourced estimate in the map detail', async () => {
+    const fixture = pageFixture
+        .replaceAll('America/New_York', 'Australia/Sydney')
+        .replace('lat=42.3601&lon=-71.0589', 'lat=-33.87&lon=151.21')
+        .replace('name=Boston&date=2026-01-15&travel=100', 'name=Sydney&date=2026-05-15&sky=dark');
+    const html = execFileSync(python, ['-c', fixture], {cwd: root, encoding: 'utf8', maxBuffer: 2e6});
+    const dom = new JSDOM(html, {url: 'http://noxorbis.test/sky', runScripts: 'outside-only'});
+    const {window} = dom;
+    const get = id => window.document.getElementById(id);
+    window.fetch = async url => {
+        const {stdout} = await run(python, ['-c', api, url], {cwd: root, maxBuffer: 2e6});
+        const response = JSON.parse(stdout);
+        return {ok: response.status === 200, json: async () => response.body};
+    };
+    try {
+        window.eval(readFileSync(path.join(root, 'static/sky-map.js'), 'utf8'));
+        await waitFor(() => !get('sky-map').hasAttribute('aria-busy'));
+        const config = JSON.parse(get('sky-map-data').textContent);
+        const index = config.times.findIndex(t => Date.parse(t) === Date.parse('2026-05-15T10:00:00Z'));
+        assert.ok(index >= 0);
+        get('map-time').value = String(index);
+        get('map-time').dispatchEvent(new window.Event('change'));
+        await waitFor(() => !get('sky-map').hasAttribute('aria-busy'));
+        get('map-object').value = 'NGC 4755';
+        get('map-object').dispatchEvent(new window.Event('change'));
+        const detail = get('map-detail');
+        assert.match(detail.textContent, /Jewel Box Cluster/);
+        assert.match(detail.textContent, /Approximate observing magnitude ≈4\.2/);
+        assert.match(detail.textContent, /OpenNGC magnitude unavailable/);
+        assert.match(detail.textContent, /Binoculars separate members/);
+        const source = [...detail.querySelectorAll('a')].find(a => a.textContent === 'NASA observing guide');
+        assert.ok(source.href.endsWith('/caldwell-94/'));
+    } finally {
+        window.close();
+    }
+});

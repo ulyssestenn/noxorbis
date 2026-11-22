@@ -105,19 +105,37 @@ and [skywatching FAQ](https://science.nasa.gov/skywatching/faq/).
 
 ## Catalog selection and object links
 
-The bundled starter list contains 227 deep-sky objects: 109 Messier entries
-and 118 additional objects. `scripts/build_catalog.py` reads the OpenNGC
-database bundled with `pyongc`, keeps supported object types with a known
-magnitude, and includes entries marked as Messier regardless of brightness.
-Other eligible clusters, galaxies and nebulae must have magnitude <= 7.0.
-Visual magnitude is preferred; blue magnitude is used when visual is absent.
+The bundled starter list contains 238 deep-sky objects: 110 Messier entries
+and 128 additional objects. `scripts/build_catalog.py` reads the OpenNGC
+database bundled with `pyongc`. The automatic selection includes supported
+Messier entries with known magnitudes and other eligible clusters, galaxies
+and nebulae of magnitude <= 7.0. Visual magnitude is preferred; blue magnitude
+is used when visual is absent.
 Duplicates, nonexistent objects, individual stars and non-Messier double
 stars/dark nebulae are excluded by the selection rules.
 
-M102 is a known gap: NGC 5866 is not marked as Messier in the bundled database
-and is too faint for the non-Messier cutoff. The list therefore does not
-contain all 110 Messier numbers. Many fainter non-Messier telescope targets
-are also outside this starter selection. The Moon and seven planets are
+`noxorbis/data/amateur_targets.json` adds documented visual targets for
+binoculars or modest backyard telescopes, regardless of the automatic cutoff:
+the Cat's Eye, Blue Snowball, Blinking Planetary and Saturn nebulae; the
+Needle and Sculptor galaxies, NGC 2403 and NGC 7331; and the Jewel Box and
+Southern Pleiades clusters. Each entry has a visual observing note
+and source. The NASA [Caldwell observing guides](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/)
+document the first nine; Fred Espenak's [AstroPixels catalog](https://astropixels.com/openclusters/IC2602-EDF21-C01.html)
+provides the Southern Pleiades' brightness. The same file identifies NGC 5866
+as M102 following [NASA's Messier guide](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-102/),
+with an explicit note about the disputed historical identification.
+
+The 11 curated entries preserve their raw OpenNGC magnitudes, including null
+values for the Jewel Box and Southern Pleiades. Sourced approximate observing
+magnitudes are stored separately and used consistently by the ranking,
+session planner and map. The table and selected map object label these with
+≈ and link to the source. These adopted apparent brightness values can also
+differ from OpenNGC photometry; they are not claimed as verified measurements.
+A catalog object with neither a magnitude nor an estimate is retained when
+curated, but is not assigned a fabricated score or visibility prediction.
+Adding a target never bypasses altitude, moonlight, light pollution,
+equipment or weather checks. Many fainter targets remain outside this
+starter selection. The Moon and seven planets are
 calculated separately from JPL DE421; the 5,044 chart stars form a separate
 naked-eye navigation background. The results page explains this coverage.
 
@@ -126,10 +144,13 @@ redirects and disambiguation checks. A named star's article must contain its
 HIP number, preventing ambiguous names from being linked to the wrong star.
 `noxorbis/data/object_links.json` records the audit date and verified titles;
 `python scripts/check_object_links.py` regenerates it. The shipped audit
-verified 228 target links and 359 named-star links. Seven deep-sky objects and
+verified 239 target links and 359 named-star links. Seven deep-sky objects and
 134 named stars without a confirmed article use a clearly labeled SIMBAD
 record instead. Unnamed chart stars also link to their HIP records in SIMBAD.
 Catalog links use the official CfA Harvard mirror.
+The darker-area link opens a coordinate pin in Google Maps, where users can
+explore the area and request directions. There is no separate directions
+button. Search distances are straight-line distances, not road mileage.
 No Wikipedia or SIMBAD request is made while rendering the app; users open
 external pages only by choosing a link. Article text is not bundled.
 
@@ -142,12 +163,13 @@ external pages only by choosing a link. Article text is not bundled.
 - `noxorbis/appearance.py`: equipment-specific visual expectations
 - `noxorbis/skymap.py`, `static/sky-map.js`: filtered chart frames and the local SVG renderer
 - `noxorbis/lightpollution.py`: sky brightness at a location (Light Pollution Atlas)
-- `noxorbis/darksites.py`: search for a darker sky within driving distance
+- `noxorbis/darksites.py`: search for a darker sky within the chosen radius
 - `noxorbis/links.py`: each object's Wikipedia page and sky chart link
 - `noxorbis/weather.py`: cloud forecast (Open-Meteo)
 - `noxorbis/geocode.py`: place-name and timezone lookup (Open-Meteo)
 - `noxorbis/net.py`: shared HTTP helper
 - `noxorbis/catalog.py`, `noxorbis/data/deepsky.json`: the deep-sky catalog
+- `noxorbis/data/amateur_targets.json`: documented visual targets and sourced brightness estimates
 - `scripts/build_catalog.py`: regenerates the catalog from OpenNGC
 - `scripts/build_stars.py`: regenerates the bundled star and constellation data
 - `scripts/check_object_links.py`: verifies article links and star identities

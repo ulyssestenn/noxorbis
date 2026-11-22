@@ -1,6 +1,6 @@
 """Build noxorbis/data/deepsky.json from the OpenNGC database.
 
-The deep-sky catalog that the app ships with is a small, rule-selected slice of
+The deep-sky catalog that the app ships with is a small, selected slice of
 OpenNGC (https://github.com/mattiaverga/OpenNGC, CC-BY-SA-4.0), which the
 `pyongc` package bundles as a SQLite file.  This script only needs to be run
 when the selection rules below change:
@@ -8,11 +8,11 @@ when the selection rules below change:
     pip install -r requirements-dev.txt
     python scripts/build_catalog.py
 
-Selection: Messier entries available in OpenNGC, plus any other cluster, nebula or galaxy
-whose catalogued magnitude is MAG_LIMIT or brighter (this is what brings in
-the southern showpieces that Messier could never see from Paris).
-The bundled database does not mark NGC 5866 as M102; at magnitude 9.89 it
-also fails the non-Messier cutoff, so the resulting list has 109 Messier entries.
+Selection: Messier entries, eligible objects at MAG_LIMIT or brighter, and
+the documented visual targets in amateur_targets.json. The curated list
+can admit an object with no OpenNGC magnitude; sourced approximate observing
+values remain separate from the original measurement. NGC 5866 is explicitly
+identified as M102 following NASA's Messier guide.
 """
 
 import json
@@ -24,6 +24,7 @@ import pyongc
 
 MAG_LIMIT = 7.0
 OUTPUT = Path(__file__).resolve().parent.parent / "noxorbis" / "data" / "deepsky.json"
+CURATED = OUTPUT.with_name("amateur_targets.json")
 
 # OpenNGC type code -> the label shown to users.
 TYPES = {
@@ -60,49 +61,76 @@ def display_id(name, messier):
     return name
 
 
-def main():
-    con = sqlite3.connect(pyongc.DBPATH)
-    con.row_factory = sqlite3.Row
-    rows = con.execute(
-        "SELECT name, type, ra, dec, const, majax, minax, bmag, vmag, sbrightn,"
-        " messier, commonnames FROM objects WHERE ra IS NOT NULL"
-    ).fetchall()
-
+def build_objects(rows, curated):
+    """Select physical OpenNGC rows once, then attach documented overrides."""
+    by_name = {entry["catalog_name"]: entry for entry in curated}
+    if len(by_name) != len(curated):
+        raise ValueError("Duplicate curated OpenNGC identifier")
+    seen = set()
     objects = []
     for row in rows:
+        if row["name"] in seen:
+            continue
+        seen.add(row["name"])
+        extra = by_name.get(row["name"], {})
         messier = row["messier"] or None
         # V magnitude where OpenNGC has one, otherwise fall back to B.
         mag = row["vmag"] if row["vmag"] is not None else row["bmag"]
-        if mag is None or row["type"] not in TYPES:
+        if row["ra"] is None or row["dec"] is None or row["type"] not in TYPES:
             continue
-        if not messier:
-            if row["type"] in SKIP_NON_MESSIER or mag > MAG_LIMIT:
+        if not extra:
+            if mag is None:
+                continue
+            if not messier and (row["type"] in SKIP_NON_MESSIER or mag > MAG_LIMIT):
                 continue
 
         common = [n for n in (row["commonnames"] or "").split(",") if n]
         objects.append(
             {
-                "id": display_id(row["name"], messier),
-                "name": common[0] if common else None,
+                "id": extra.get("id", display_id(row["name"], messier)),
+                "name": extra.get("name", common[0] if common else None),
                 "type": TYPES[row["type"]],
                 "constellation": row["const"],
                 # J2000 coordinates, in the units Skyfield wants.
                 "ra_hours": round(math.degrees(row["ra"]) / 15, 5),
                 "dec_degrees": round(math.degrees(row["dec"]), 4),
-                "magnitude": round(mag, 2),
+                "magnitude": round(mag, 2) if mag is not None else None,
                 # Apparent size in arcminutes (major x minor axis).
                 "size_arcmin": [row["majax"], row["minax"]],
                 # mag/arcsec^2; OpenNGC only records this for galaxies.
                 "surface_brightness": row["sbrightn"],
+                **{k: v for k, v in extra.items() if k not in {"id", "name"}},
             }
         )
 
-    objects.sort(key=lambda o: (o["magnitude"], o["id"]))
+    selected = {o.get("catalog_name") for o in objects}
+    if missing := set(by_name) - selected:
+        raise ValueError(f"Curated targets missing usable OpenNGC coordinates/type: {sorted(missing)}")
+    if len({o["id"] for o in objects}) != len(objects):
+        raise ValueError("Duplicate display identifier")
+
+    def brightness(obj):
+        value = obj.get("magnitude_estimate", obj["magnitude"])
+        return float("inf") if value is None else value
+
+    objects.sort(key=lambda o: (brightness(o), o["id"]))
+    return objects
+
+
+def main():
+    with sqlite3.connect(pyongc.DBPATH) as con:
+        con.row_factory = sqlite3.Row
+        rows = con.execute(
+            "SELECT name, type, ra, dec, const, majax, minax, bmag, vmag, sbrightn,"
+            " messier, commonnames FROM objects WHERE ra IS NOT NULL"
+        ).fetchall()
+    curated = json.loads(CURATED.read_text(encoding="utf-8"))["objects"]
+    objects = build_objects(rows, curated)
     payload = {
         "source": "OpenNGC (https://github.com/mattiaverga/OpenNGC)",
         "license": "CC-BY-SA-4.0",
         "database_date": str(pyongc.DBDATE),
-        "selection": f"Messier entries available in OpenNGC plus other objects of magnitude <= {MAG_LIMIT}",
+        "selection": f"Messier entries, eligible objects of magnitude <= {MAG_LIMIT}, and documented amateur visual targets from amateur_targets.json",
         "objects": objects,
     }
     OUTPUT.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")

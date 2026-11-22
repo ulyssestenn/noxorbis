@@ -83,6 +83,24 @@ def test_location_changes_the_actual_sky_and_hides_polaris_in_the_south():
     assert "HIP11767" not in ids(south["stars"])
 
 
+def test_unmeasured_southern_showpieces_reach_the_map_with_estimate_provenance():
+    moment = datetime(2026, 5, 15, 10, tzinfo=timezone.utc)
+    south = chart(latitude=-33.87, longitude=151.21, moment=moment)
+    for identifier, estimate in (("NGC 4755", 4.2), ("IC 2602", 1.9)):
+        target = next(t for t in south["targets"] if t["id"] == identifier)
+        assert target["magnitude"] is None
+        assert target["magnitude_estimate"] == estimate
+        assert target["observing_source"].startswith("https://")
+        assert target["observing_note"]
+    # Catalog additions cannot make southern objects rise over Boston.
+    north = chart(moment=moment)
+    assert not {"NGC 4755", "IC 2602"} & ids(north["targets"])
+    city = chart(latitude=-33.87, longitude=151.21, moment=moment, ratio=1e5)
+    assert not {"NGC 4755", "IC 2602"} & ids(city["targets"])
+    overcast = chart(latitude=-33.87, longitude=151.21, moment=moment, cloud=1)
+    assert not overcast["targets"]
+
+
 def test_daylight_and_polar_day_show_no_night_sky():
     day = chart(moment=datetime(2026, 1, 16, 17, tzinfo=timezone.utc))
     polar = chart(latitude=69.65, longitude=18.96, moment=datetime(2026, 6, 21, 22, tzinfo=timezone.utc))
