@@ -38,6 +38,31 @@ def test_objects_without_a_page_get_no_link():
     assert links.about_url("IC 1287", None) is None
 
 
+def test_missing_wikipedia_articles_get_labeled_catalog_records():
+    link = links.details_link("NGC 5138")
+    assert link["source"] == "SIMBAD" and link["label"] == "Catalog record"
+    assert parse_qs(urlparse(link["url"]).query)["Ident"] == ["NGC 5138"]
+
+
+def test_named_stars_use_audited_articles_and_unverified_stars_use_hip_records():
+    assert links.details_link("HIP11767", "Polaris")["url"] == "https://en.wikipedia.org/wiki/Polaris"
+    assert links.details_link("HIP28360", "Menkalinan")["url"] == "https://en.wikipedia.org/wiki/Beta_Aurigae"
+    link = links.details_link("HIP5336", "Marfak")
+    assert link["source"] == "SIMBAD"
+    assert parse_qs(urlparse(link["url"]).query)["Ident"] == ["HIP 5336"]
+    assert links.details_link("HIP999999")["source"] == "SIMBAD"
+
+
+def test_the_link_audit_covers_every_catalog_target_and_named_star():
+    from noxorbis.skymap import star_catalog
+    audited = links.verified_links()
+    checked = set(audited["wiki_titles"]) | set(audited["unavailable"])
+    assert {o["id"] for o in catalog.deep_sky_objects()} <= checked
+    assert {f"HIP{s[0]}" for s in star_catalog()["stars"] if s[4]} <= checked
+    for obj in catalog.deep_sky_objects():
+        assert links.details_link(obj["id"], obj["name"])["url"].startswith("https://")
+
+
 def test_exceptions_refer_to_real_catalog_objects():
     known = {obj["id"] for obj in catalog.deep_sky_objects()}
     assert links.NO_WIKIPEDIA_PAGE <= known

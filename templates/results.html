@@ -34,14 +34,16 @@
                     <span class="object-links">
                         <button type="button" class="map-jump" hidden data-map-site="{{ site_key }}"
                                 data-map-object="{{ s.id }}" data-map-time="{{ s.best_time.isoformat() }}">Show on map</button>
-                        {% set about = about_url(s.id, s.name) %}
-                        {% if about %}
-                        <a href="{{ about }}" target="_blank" rel="noopener"
-                           title="What {{ s.name or s.id }} is and what it looks like (Wikipedia)">About</a>
-                        {% endif %}
+                        {% set about = object_details_link(s.id, s.name) %}
+                        <a href="{{ about.url }}" target="_blank" rel="noopener"
+                           title="More about {{ s.name or s.id }} ({{ about.source }})">{{ about.label }}</a>
                         <a href="{{ chart_url(s, latitude, longitude) }}" target="_blank" rel="noopener"
                            title="The sky from here at {{ s.best_time | clock }}, facing {{ s.name or s.id }} (Stellarium Web)">Sky chart</a>
                     </span>
+                    <details class="object-expectation">
+                        <summary>What to expect</summary>
+                        <p>{{ appearance_description(s.id, s.kind, equipment, s.rating) }}</p>
+                    </details>
                 </th>
                 <td data-label="Rating"><span class="rating rating-{{ s.rating | lower }}">{{ s.rating }}</span></td>
                 <td data-label="Score" class="number">{{ s.score }}</td>
@@ -152,6 +154,7 @@
 <p class="notice">There is no night here on this date: the Sun doesn't get far enough below the horizon.</p>
 {% endif %}
 
+{% include "_observing_window.html" %}
 {% include "_sky_map.html" %}
 
 <section>
@@ -244,6 +247,17 @@
         clouds; the score also counts how likely the gap is. These are
         estimates, and real skies vary.
     </p>
+</details>
+<details class="explainer">
+    <summary>What's in the catalog?</summary>
+    {% set coverage = catalog_coverage() %}
+    <p>{{ coverage.deep_sky }} deep-sky objects from OpenNGC: {{ coverage.messier }} Messier entries
+        and {{ coverage.additional }} additional objects with cataloged magnitude 7 or brighter.
+        The selection uses visual magnitude where available, otherwise blue magnitude.
+        The Moon and seven planets are calculated separately. The chart also has {{ coverage.stars }} background stars to magnitude 6.</p>
+    <p>This starter catalog omits many fainter non-Messier telescope targets.
+        {% if coverage.missing_messier %}Messier entries absent from the bundled selection: {{ coverage.missing_messier | join(', ') }}.{% endif %}
+        {% if 'M102' in coverage.missing_messier %}The bundled OpenNGC database does not flag NGC 5866 as M102, so the selection rule leaves it out.{% endif %}</p>
 </details>
 <script id="sky-map-data" type="application/json">{{ sky_map | tojson }}</script>
 <script src="{{ url_for('static', filename='sky-map.js') }}" defer></script>

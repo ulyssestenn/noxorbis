@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import numpy as np
 from flask import Flask, jsonify, render_template, request
 
-from noxorbis import darksites, geocode, lightpollution, links, ranking, sky, skymap, weather
+from noxorbis import appearance, catalog, darksites, geocode, lightpollution, links, planning, ranking, sky, skymap, weather
 
 app = Flask(__name__)
 
@@ -50,7 +50,10 @@ def template_helpers():
     """Make the menu options and link builders available to every template."""
     return {
         "about_url": links.about_url,
+        "object_details_link": links.details_link,
         "chart_url": links.chart_url,
+        "appearance_description": appearance.describe,
+        "catalog_coverage": catalog.coverage,
         "equipment_choices": ranking.EQUIPMENT,
         "sky_presets": SKY_PRESETS,
         "travel_choices": TRAVEL_CHOICES,
@@ -149,6 +152,7 @@ def night():
     sky_brightness = _sky_brightness(place, sky_choice, notices)
     cloud_cover = _cloud_cover(the_night, notices)
     result = ranking.rank(the_night, equipment, sky_brightness.ratio, cloud_cover)
+    observing_window = planning.recommend(the_night, equipment, sky_brightness.ratio, cloud_cover)
 
     darker = None
     if travel:
@@ -172,6 +176,7 @@ def night():
     dark_indices = np.flatnonzero(the_night.after_dusk)
     initial_index = min(dark_indices, key=lambda i: abs((map_times[i] - evening).total_seconds())) if len(dark_indices) else 0
     map_sites = {"home": skymap.site_view(the_night, sky_brightness, cloud_cover, place.name or "Your location")}
+    map_sites["home"]["window"] = observing_window
     if darker and darker.get("map"):
         map_sites["dark"] = darker["map"]
 
@@ -193,6 +198,7 @@ def night():
         sky_choice=sky_choice,
         travel=travel,
         darker=darker,
+        observing_window=observing_window,
         sky_map={"sites": map_sites, "times": [t.isoformat() for t in map_times],
                  "initial_index": int(initial_index), "equipment": equipment_key},
         darker_search={**link_for(night_date), "travel": travel or 50},
@@ -282,6 +288,8 @@ def _darker_sky(place, home_night, equipment, home_sky, home_result, miles, noti
     result_there = ranking.rank(
         night_there, equipment, site.brightness.ratio, clouds_there
     )
+    map_there = skymap.site_view(night_there, site.brightness, clouds_there, f"Darker sky · {site.distance_miles:.0f} miles {site.direction}")
+    map_there["window"] = planning.recommend(night_there, equipment, site.brightness.ratio, clouds_there)
 
     at_home = {s.id: s for s in home_result.sightings}
     return {
@@ -295,7 +303,7 @@ def _darker_sky(place, home_night, equipment, home_sky, home_result, miles, noti
             and RATING_ORDER.index(s.rating) > RATING_ORDER.index(at_home[s.id].rating)
         ),
         "has_forecast": any(s.cloud_cover is not None for s in result_there.sightings),
-        "map": skymap.site_view(night_there, site.brightness, clouds_there, f"Darker sky · {site.distance_miles:.0f} miles {site.direction}"),
+        "map": map_there,
     }
 
 

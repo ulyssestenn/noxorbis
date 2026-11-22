@@ -5,6 +5,7 @@ from OpenNGC.  It is read once, the first time it is needed.
 """
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -50,3 +51,17 @@ def deep_sky_objects():
     """Every deep-sky object in the catalog, brightest first."""
     with open(DATA_FILE, encoding="utf-8") as f:
         return json.load(f)["objects"]
+
+
+@lru_cache(maxsize=1)
+def coverage():
+    """Describe the shipped selection, rather than promising a complete sky."""
+    objects = deep_sky_objects()
+    messier = {o["id"] for o in objects if re.fullmatch(r"M\d+", o["id"])}
+    with (DATA_FILE.parent / "stars.json").open(encoding="utf-8") as source:
+        star_count = len(json.load(source)["stars"])
+    return {
+        "deep_sky": len(objects), "messier": len(messier),
+        "additional": len(objects) - len(messier), "stars": star_count,
+        "missing_messier": [f"M{i}" for i in range(1, 111) if f"M{i}" not in messier],
+    }

@@ -78,6 +78,22 @@
         byId("map-clock").textContent = label;
         slider.setAttribute("aria-valuetext", label);
         byId("map-place").textContent = site.label;
+        updateWindow();
+    }
+
+    function updateWindow() {
+        const plan = data.sites[siteSelect.value].window;
+        if (!plan) return;
+        byId("window-heading").textContent = siteSelect.value === "dark" ? "Best observing window · darker location" : "Best observing window";
+        byId("window-time").textContent = plan.time_label;
+        byId("window-time").hidden = !plan.available;
+        byId("window-summary").textContent = plan.summary;
+        byId("window-targets").textContent = plan.targets.length ? `Good targets: ${plan.targets.map(t => t.name).join(", ")}.` : "";
+        byId("window-targets").hidden = !plan.targets.length;
+        byId("window-weather").textContent = plan.weather_note;
+        byId("window-moon").textContent = plan.moon_note;
+        byId("window-moon").hidden = !plan.moon_note;
+        byId("map-window").hidden = !plan.available;
     }
 
     async function fetchFrame(key, signal) {
@@ -196,13 +212,23 @@
         const rating = document.createElement("p");
         rating.textContent = object.kind + (object.rating ? ` · ${object.rating} · score ${object.score}` : " · Naked eye");
         detail.append(name, position, rating);
-        for (const [label, url] of [["About", object.about], ["Detailed sky chart", object.chart]]) {
+        const visual = object.kind === "Star" ? frame.star_appearance : object.appearance;
+        if (visual) {
+            const expectation = document.createElement("p");
+            expectation.className = "map-expectation";
+            const expectationTitle = document.createElement("strong");
+            expectationTitle.textContent = "What to expect";
+            expectation.append(expectationTitle, document.createElement("br"), visual);
+            detail.appendChild(expectation);
+        }
+        for (const [label, url] of [[object.about_label || "About", object.about], ["Detailed sky chart", object.chart]]) {
             if (!url) continue;
             const link = document.createElement("a");
             link.href = url;
             link.target = "_blank";
             link.rel = "noopener";
             link.textContent = label;
+            if (url === object.about && object.about_source) link.title = `More about this object (${object.about_source})`;
             detail.appendChild(link);
         }
     }
@@ -318,6 +344,15 @@
     }
     byId("map-earlier").addEventListener("click", () => advance(-6));
     byId("map-later").addEventListener("click", () => advance(6));
+    byId("map-window").addEventListener("click", () => {
+        const plan = data.sites[siteSelect.value].window;
+        if (!plan?.available) return;
+        const wanted = Date.parse(plan.at);
+        slider.value = data.times.reduce((best, t, i) =>
+            Math.abs(Date.parse(t) - wanted) < Math.abs(Date.parse(data.times[best]) - wanted) ? i : best, 0);
+        section.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start"});
+        loadFrame();
+    });
     byId("map-rotate-left").addEventListener("click", () => { rotation -= 30; render(); });
     byId("map-rotate-right").addEventListener("click", () => { rotation += 30; render(); });
     byId("map-zoom-in").addEventListener("click", () => { zoom = Math.min(4, zoom * 1.5); render(); });

@@ -1,6 +1,6 @@
 """Build noxorbis/data/deepsky.json from the OpenNGC database.
 
-The deep-sky catalog that the app ships with is a small, curated slice of
+The deep-sky catalog that the app ships with is a small, rule-selected slice of
 OpenNGC (https://github.com/mattiaverga/OpenNGC, CC-BY-SA-4.0), which the
 `pyongc` package bundles as a SQLite file.  This script only needs to be run
 when the selection rules below change:
@@ -8,9 +8,11 @@ when the selection rules below change:
     pip install -r requirements-dev.txt
     python scripts/build_catalog.py
 
-Selection: every Messier object, plus any other cluster, nebula or galaxy
+Selection: Messier entries available in OpenNGC, plus any other cluster, nebula or galaxy
 whose catalogued magnitude is MAG_LIMIT or brighter (this is what brings in
 the southern showpieces that Messier could never see from Paris).
+The bundled database does not mark NGC 5866 as M102; at magnitude 9.89 it
+also fails the non-Messier cutoff, so the resulting list has 109 Messier entries.
 """
 
 import json
@@ -100,7 +102,7 @@ def main():
         "source": "OpenNGC (https://github.com/mattiaverga/OpenNGC)",
         "license": "CC-BY-SA-4.0",
         "database_date": str(pyongc.DBDATE),
-        "selection": f"All Messier objects plus other objects of magnitude <= {MAG_LIMIT}",
+        "selection": f"Messier entries available in OpenNGC plus other objects of magnitude <= {MAG_LIMIT}",
         "objects": objects,
     }
     OUTPUT.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
