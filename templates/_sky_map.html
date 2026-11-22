@@ -52,13 +52,18 @@
             <p id="map-weather" class="map-weather"></p>
             <p id="map-status" role="status" aria-live="polite">Loading the sky…</p>
             <button type="button" id="map-retry" hidden>Try again</button>
-            <label class="map-object-label" for="map-object">Find an object on this map</label>
+            <label class="map-object-label" for="map-object">Find a visible object</label>
             <select id="map-object"><option value="">Choose an object</option></select>
             <div id="map-detail" class="map-detail"></div>
+            <label class="map-check"><input id="map-deepsky" type="checkbox" checked> Deep-sky objects</label>
+            <label class="map-check"><input id="map-deepsky-labels" type="checkbox"> Deep-sky labels</label>
+            <p class="section-note map-layer-note">Diamonds mark galaxies, nebulae and clusters.
+                Select one to see its name and details.</p>
             <label class="map-check"><input id="map-lines" type="checkbox" checked> Constellation guides</label>
             <label class="map-check"><input id="map-new" type="checkbox" {% if 'dark' not in sky_map.sites %}disabled{% endif %}> Highlight gains over your location</label>
             <p class="map-legend"><span class="legend-star">●</span> Naked-eye stars
-                <span class="legend-target">◇</span> Recommended targets
+                <span class="legend-target">●</span> Moon &amp; planets
+                <span class="legend-target">◇</span> Deep-sky objects
                 <span class="legend-new">○</span> Visible only at the darker site</p>
         </aside>
     </div>

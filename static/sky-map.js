@@ -37,6 +37,7 @@
     let frame = null;
     let homeFrame = null;
     let selected = "";
+    let revealSelection = false;
     let rotation = 0;
     let zoom = 1;
     let center = [300, 300];
@@ -56,6 +57,12 @@
     }
 
     function currentTime() { return data.times[Number(slider.value)]; }
+
+    function isDeepSky(object) { return object.kind !== "Planet" && object.kind !== "Moon"; }
+
+    function syncLayers() {
+        byId("map-deepsky-labels").disabled = !byId("map-deepsky").checked;
+    }
 
     function clock(instant, timezone) {
         return new Intl.DateTimeFormat(undefined, {
@@ -119,6 +126,12 @@
             ]);
             if (number !== requestNumber) return;
             [frame, homeFrame] = results;
+            if (revealSelection) {
+                const object = frame.targets.find(o => o.id === selected);
+                if (object && isDeepSky(object)) byId("map-deepsky").checked = true;
+                revealSelection = false;
+            }
+            syncLayers();
             updateConditions();
             updateObjects();
             render();
@@ -198,6 +211,10 @@
         selected = id;
         objectSelect.value = id;
         const object = frame && [...frame.targets, ...frame.stars].find(o => o.id === id);
+        if (object && frame.targets.includes(object) && isDeepSky(object)) {
+            byId("map-deepsky").checked = true;
+            syncLayers();
+        }
         if (zoom > 1 && object) center = project(object.altitude, object.azimuth, rotation);
         showDetail();
         render();
@@ -224,13 +241,14 @@
         }
         const homeIds = homeFrame ? new Set([...homeFrame.stars, ...homeFrame.targets].map(o => o.id)) : null;
         const labelBoxes = [];
-        function label(text, x, y, className) {
+        function label(text, x, y, className, priority = false) {
             const width = text.length * 6;
-            const box = [x + 8, y - 14, x + 8 + width, y];
-            if (labelBoxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
-            if (box[2] > 558) return;
+            const left = priority ? Math.max(42, Math.min(x + 8, 558 - width)) : x + 8;
+            const box = [left, y - 14, left + width, y];
+            if (!priority && labelBoxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
+            if (!priority && box[2] > 558) return;
             labelBoxes.push(box);
-            element("text", {x: x + 8, y: y - 4, class: className}, text, skyGroup);
+            element("text", {x: left, y: y - 4, class: className}, text, skyGroup);
         }
         function marker(object, target) {
             const [x, y] = target ? project(object.altitude, object.azimuth, rotation) : positions.get(object.id);
@@ -238,8 +256,11 @@
             if (gained) element("circle", {cx: x, cy: y, r: target ? 10 : 6, class: "map-gain"}, "", skyGroup);
             const group = element("g", {class: "map-marker", "data-object": object.id}, "", skyGroup);
             element("circle", {cx: x, cy: y, r: target ? 10 : 7, fill: "transparent"}, "", group);
-            if (target && object.kind !== "Planet" && object.kind !== "Moon") {
-                element("path", {d: `M${x},${y - 5} l5,5 -5,5 -5,-5 Z`, class: "map-target"}, "", group);
+            const deepSky = target && isDeepSky(object);
+            if (deepSky) {
+                const radius = object.id === selected ? 5 : 3.5;
+                element("path", {d: `M${x},${y - radius} l${radius},${radius} -${radius},${radius} -${radius},-${radius} Z`,
+                    class: `map-target map-deepsky${object.id === selected ? " is-selected" : ""}`}, "", group);
             } else {
                 const radius = target ? (object.kind === "Moon" ? 6 : 4) : Math.max(0.7, 2.8 - object.magnitude * 0.35);
                 element("circle", {cx: x, cy: y, r: radius, class: target ? "map-target" : "map-star"}, "", group);
@@ -247,18 +268,25 @@
             element("title", {}, `${object.name} · ${Math.round(object.altitude)}° up`, group);
             group.addEventListener("click", () => chooseObject(object.id));
             if (object.id === selected) element("circle", {cx: x, cy: y, r: 13, class: "map-selection"}, "", skyGroup);
-            if (target) label(object.id, x, y, "map-target-label");
+            if (target && (!deepSky || byId("map-deepsky-labels").checked || object.id === selected)) {
+                label(object.id, x, y, "map-target-label", object.id === selected);
+            } else if (!target && object.id === selected) {
+                label(object.name, x, y, "map-star-label", true);
+            }
         }
         frame.stars.forEach(o => marker(o, false));
-        frame.targets.forEach(o => marker(o, true));
+        const plottedTargets = frame.targets.filter(o => !isDeepSky(o) || byId("map-deepsky").checked);
+        [...plottedTargets].sort((a, b) => Number(b.id === selected) - Number(a.id === selected))
+            .forEach(o => marker(o, true));
         frame.stars.filter(o => o.named && o.magnitude <= 2).sort((a, b) => a.magnitude - b.magnitude)
             .forEach(o => { const [x, y] = positions.get(o.id); label(o.name, x, y, "map-star-label"); });
         [["N", 0], ["E", 90], ["S", 180], ["W", 270]].forEach(([name, az]) => {
             const [x, y] = project(-7, az, rotation);
             element("text", {x, y: y + 5, "text-anchor": "middle", class: "map-cardinal"}, name);
         });
-        empty.hidden = !(frame.overcast || frame.daylight || (!frame.stars.length && !frame.targets.length));
-        empty.textContent = frame.overcast ? "No observing expected" : frame.daylight ? "Move the slider into the night" : "Nothing is expected to be visible";
+        empty.hidden = !(frame.overcast || frame.daylight || (!frame.stars.length && !plottedTargets.length));
+        empty.textContent = frame.overcast ? "No observing expected" : frame.daylight ? "Move the slider into the night" :
+            frame.targets.length && !plottedTargets.length ? "Deep-sky objects are hidden" : "Nothing is expected to be visible";
         const size = 600 / zoom;
         const half = size / 2;
         center = center.map(n => Math.max(half, Math.min(600 - half, n)));
@@ -280,6 +308,8 @@
     siteSelect.addEventListener("change", loadFrame);
     byId("map-new").addEventListener("change", loadFrame);
     byId("map-lines").addEventListener("change", render);
+    byId("map-deepsky").addEventListener("change", () => { syncLayers(); render(); });
+    byId("map-deepsky-labels").addEventListener("change", render);
     byId("map-retry").addEventListener("click", loadFrame);
     objectSelect.addEventListener("change", () => chooseObject(objectSelect.value));
     function advance(offset) {
@@ -299,6 +329,7 @@
             if (!data.sites[key]) return;
             siteSelect.value = key;
             selected = button.dataset.mapObject;
+            revealSelection = true;
             const wanted = Date.parse(button.dataset.mapTime);
             const nearest = data.times.reduce((best, t, i) =>
                 Math.abs(Date.parse(t) - wanted) < Math.abs(Date.parse(data.times[best]) - wanted) ? i : best, 0);

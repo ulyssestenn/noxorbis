@@ -250,7 +250,7 @@ def _sky_brightness(place, sky_choice, notices):
     label, magnitude = SKY_PRESETS[FALLBACK_SKY]
     notices.append(
         f"{problem}, so the ranking assumes the sky of a {label.lower()}. "
-        "Pick your sky from the Sky menu for a better answer."
+        "Use the light-pollution override in Advanced settings for a better estimate."
     )
     return lightpollution.SkyBrightness(
         ratio=lightpollution.magnitude_to_ratio(magnitude), source=f"{label} (assumed)"
