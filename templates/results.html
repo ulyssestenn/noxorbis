@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% from "_moon_phase.html" import phase_picture with context %}
 
 {% block title %}{{ place.name or "Night sky" }} – {{ night.date | longdate }} – Nox Orbis{% endblock %}
 
@@ -116,11 +117,6 @@
         </span>
     </div>
     <div class="tile">
-        <span class="tile-label">Moon</span>
-        <span class="tile-value">{{ night.moon_phase }}</span>
-        <span class="tile-note">{{ (night.moon_illumination * 100) | round | int }}% lit</span>
-    </div>
-    <div class="tile">
         <span class="tile-label">Sky brightness</span>
         <span class="tile-value">{{ "%.1f" | format(sky_brightness.magnitude) }} <small>mag/arcsec²</small></span>
         <span class="tile-note">{{ sky_brightness.description }} · {{ sky_brightness.source }}</span>
@@ -135,6 +131,16 @@
         <span class="tile-note">Forecasts reach 7 nights ahead</span>
         {% endif %}
     </div>
+</section>
+
+<section class="moon-summary" aria-labelledby="moon-heading">
+    {{ phase_picture(night) }}
+    <div class="moon-phase-caption">
+        <p class="tile-label">Moon phase · at local midnight</p>
+        <h2 id="moon-heading">{{ night.moon_phase }} <span>{{ (night.moon_illumination * 100) | round | int }}% lit</span></h2>
+    </div>
+    <p class="moonlight-note">A fuller Moon brightens the sky, making faint stars, galaxies and nebulae harder to see
+        while it is above the horizon. Moonlight is included in your visibility estimates.</p>
 </section>
 
 {% if clouds and clouds.hours %}

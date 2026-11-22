@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import numpy as np
 from flask import Flask, jsonify, render_template, request
 
-from noxorbis import appearance, catalog, darksites, geocode, lightpollution, links, planning, ranking, sky, skymap, weather
+from noxorbis import appearance, catalog, darksites, geocode, lightpollution, links, moon, planning, ranking, sky, skymap, weather
 
 app = Flask(__name__)
 
@@ -55,6 +55,7 @@ def template_helpers():
         "area_map_url": links.area_map_url,
         "appearance_description": appearance.describe,
         "catalog_coverage": catalog.coverage,
+        "moon_graphic": moon.graphic,
         "equipment_choices": ranking.EQUIPMENT,
         "sky_presets": SKY_PRESETS,
         "travel_choices": TRAVEL_CHOICES,
