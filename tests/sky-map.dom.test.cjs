@@ -1,0 +1,119 @@
+/* Exercise the real page and chart script against real Flask map responses. */
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const {execFile, execFileSync} = require('node:child_process');
+const {promisify} = require('node:util');
+const path = require('node:path');
+const {JSDOM, VirtualConsole} = require('jsdom');
+const run = promisify(execFile);
+const root = path.resolve(__dirname, '..');
+const python = process.env.PYTHON || 'python3';
+
+const pageFixture = `
+from datetime import datetime, timedelta, timezone
+import app
+from noxorbis import geocode, lightpollution, weather, darksites
+class Clock(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return cls(2026, 1, 10, 12, tzinfo=timezone.utc).astimezone(tz)
+app.datetime = Clock
+geocode.timezone_at = lambda *a: 'America/New_York'
+lightpollution.lookup = lambda *a: lightpollution.SkyBrightness(9, 'Atlas (test fixture)')
+darksites.find = lambda *a: darksites.DarkSite(42.77, -72.76, lightpollution.SkyBrightness(.45, 'Atlas (test fixture)'), 146, 'WNW')
+def forecast(lat, lon, start, end):
+    return weather.Forecast([start + timedelta(hours=h) for h in range(25)], [20 if lon > -72 else 0] * 25)
+weather.forecast = forecast
+with app.app.test_client() as c:
+    r = c.get('/sky?lat=42.3601&lon=-71.0589&tz=America/New_York&name=Boston&date=2026-01-15&travel=100')
+    assert r.status_code == 200
+    print(r.get_data(as_text=True))
+`;
+const api = `
+import json, sys
+from app import app
+with app.test_client() as c:
+    r = c.get(sys.argv[1])
+    print(json.dumps({'status': r.status_code, 'body': r.json}))
+`;
+
+async function waitFor(predicate) {
+    const deadline = Date.now() + 10000;
+    while (!predicate()) {
+        if (Date.now() > deadline) throw new Error('Map UI did not reach the expected state');
+        await new Promise(resolve => setTimeout(resolve, 20));
+    }
+}
+
+test('map controls, darker-site gains, selection, weather and retries work together', async () => {
+    const html = execFileSync(python, ['-c', pageFixture], {cwd: root, encoding: 'utf8', maxBuffer: 2e6});
+    const console = new VirtualConsole();
+    const errors = [];
+    console.on('jsdomError', e => errors.push(e.message));
+    const dom = new JSDOM(html, {url: 'http://noxorbis.test/sky', runScripts: 'outside-only', virtualConsole: console});
+    const window = dom.window;
+    const document = window.document;
+    const get = id => document.getElementById(id);
+    const change = id => get(id).dispatchEvent(new window.Event('change', {bubbles: true}));
+    const settled = () => !get('sky-map').hasAttribute('aria-busy');
+    let mode = 'normal';
+    window.matchMedia = () => ({matches: true});
+    window.HTMLElement.prototype.scrollIntoView = () => {};
+    window.fetch = async url => {
+        if (mode === 'error') throw new Error('Service unavailable');
+        const parsed = new URL(url, 'http://noxorbis.test');
+        if (mode === 'overcast') parsed.searchParams.set('cloud', '1');
+        if (mode === 'no-forecast') parsed.searchParams.delete('cloud');
+        const {stdout} = await run(python, ['-c', api, parsed.pathname + parsed.search], {cwd: root, maxBuffer: 2e6});
+        const response = JSON.parse(stdout);
+        return {ok: response.status === 200, json: async () => response.body};
+    };
+    try {
+        window.eval(readFileSync(path.join(root, 'static/sky-map.js'), 'utf8'));
+        await waitFor(() => settled() && get('map-status').textContent.includes('naked-eye stars'));
+        assert.equal(get('sky-map').hidden, false);
+        assert.ok(document.querySelectorAll('.map-star').length > 400);
+        assert.match(get('map-weather').textContent, /20%.*gaps/);
+
+        get('map-site').value = 'dark'; change('map-site');
+        await waitFor(settled);
+        get('map-new').checked = true; change('map-new');
+        await waitFor(() => settled() && document.querySelectorAll('.map-gain').length > 0);
+        assert.ok(document.querySelectorAll('.map-star').length > 1500);
+        assert.match(get('map-weather').textContent, /0%/);
+
+        const time = get('map-clock').textContent;
+        get('map-later').click(); await waitFor(settled);
+        assert.notEqual(get('map-clock').textContent, time);
+        get('map-object').value = 'Jupiter'; change('map-object');
+        assert.match(get('map-detail').textContent, /Jupiter.*above the horizon/s);
+        get('map-zoom-in').click();
+        assert.notEqual(get('sky-chart').getAttribute('viewBox'), '0 0 600 600');
+        get('map-rotate-left').click();
+        get('map-reset').click();
+        assert.equal(get('sky-chart').getAttribute('viewBox'), '0 0 600 600');
+        document.querySelector('.map-jump[data-map-site="home"][data-map-object="Jupiter"]').click();
+        await waitFor(settled);
+        assert.equal(get('map-site').value, 'home');
+        assert.equal(get('map-object').value, 'Jupiter');
+
+        mode = 'overcast'; get('map-later').click(); await waitFor(settled);
+        assert.match(get('map-status').textContent, /No observing expected/);
+        assert.equal(document.querySelectorAll('.map-star, .map-target').length, 0);
+        assert.equal(get('map-empty').hidden, false);
+
+        mode = 'error'; get('map-later').click(); await waitFor(settled);
+        assert.equal(get('map-retry').hidden, false);
+        assert.equal(document.querySelectorAll('.map-marker').length, 0);
+        mode = 'normal'; get('map-retry').click(); await waitFor(settled);
+        assert.equal(get('map-retry').hidden, true);
+        assert.ok(document.querySelectorAll('.map-star').length > 0);
+        mode = 'no-forecast'; get('map-later').click(); await waitFor(settled);
+        assert.match(get('map-weather').textContent, /Assuming clear skies.*forecast unavailable/);
+        assert.ok(document.querySelectorAll('.map-star').length > 0);
+        assert.deepEqual(errors, []);
+    } finally {
+        window.close();
+    }
+});

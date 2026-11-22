@@ -6,7 +6,7 @@
     {%- if value is none -%}–{%- else -%}{{ ("%.1f" | format(value)) | replace("-", "−") }}{%- endif -%}
 {% endmacro %}
 
-{% macro sightings_table(sightings, latitude, longitude) %}
+{% macro sightings_table(sightings, latitude, longitude, site_key='home') %}
     <table class="sightings">
         <thead>
             <tr>
@@ -32,6 +32,8 @@
                         in {{ s.constellation }}
                     </span>
                     <span class="object-links">
+                        <button type="button" class="map-jump" hidden data-map-site="{{ site_key }}"
+                                data-map-object="{{ s.id }}" data-map-time="{{ s.best_time.isoformat() }}">Show on map</button>
                         {% set about = about_url(s.id, s.name) %}
                         {% if about %}
                         <a href="{{ about }}" target="_blank" rel="noopener"
@@ -150,6 +152,8 @@
 <p class="notice">There is no night here on this date: the Sun doesn't get far enough below the horizon.</p>
 {% endif %}
 
+{% include "_sky_map.html" %}
+
 <section>
     <h2>Tonight's best <span class="count">{{ result.sightings | length }}</span></h2>
     <p class="section-note">
@@ -200,7 +204,7 @@
         {{ darker.new | length }} more object{{ "s" if darker.new | length != 1 }} you could see there
         {%- if darker.easier %}, and {{ darker.easier }} from your list would be easier{% endif %}
     </h3>
-    {{ sightings_table(darker.new, darker.site.latitude, darker.site.longitude) }}
+    {{ sightings_table(darker.new, darker.site.latitude, darker.site.longitude, 'dark') }}
     {% else %}
     <p class="empty">
         Nothing new comes within reach of {{ equipment_used.assumed }} there{% if darker.easier %},
@@ -241,4 +245,6 @@
         estimates, and real skies vary.
     </p>
 </details>
+<script id="sky-map-data" type="application/json">{{ sky_map | tojson }}</script>
+<script src="{{ url_for('static', filename='sky-map.js') }}" defer></script>
 {% endblock %}

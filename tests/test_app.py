@@ -1,6 +1,8 @@
 """Tests of the web pages, with every outside service stubbed out."""
 
 from datetime import datetime, timedelta, timezone
+import json
+import re
 
 import pytest
 
@@ -343,3 +345,47 @@ def test_place_names_are_escaped(client):
         "/sky?lat=0&lon=0&tz=UTC&name=<script>alert(1)</script>&date=2026-01-15"
     )
     assert b"<script>alert(1)</script>" not in response.data
+
+
+def map_data(html):
+    return json.loads(re.search(r'<script id="sky-map-data" type="application/json">(.*?)</script>', html, re.S)[1])
+
+
+def test_map_shares_explicit_instants_and_has_a_clear_no_forecast_state(client):
+    _, html = page(client, "/sky?location=Boston&date=2026-01-18")
+    data = map_data(html)
+    assert data["sites"]["home"]["clouds"] is None
+    assert data["sites"]["home"]["timezone"] == "America/New_York"
+    assert datetime.fromisoformat(data["times"][data["initial_index"]]).hour == 20
+    assert 'id="map-time"' in html
+    assert 'data-frame-url="/api/sky-map"' in html
+    assert 'Show on map' in html
+
+
+def test_darker_map_gets_its_own_weather_at_the_same_instant(client, monkeypatch):
+    monkeypatch.setattr(darksites, "find", lambda *args: dark_site())
+    def different_weather(latitude, longitude, start, end):
+        forecast = clear_forecast(latitude, longitude, start, end)
+        forecast.cloud_cover = [100 if longitude > -72 else 0] * len(forecast.times)
+        return forecast
+    monkeypatch.setattr(weather, "forecast", different_weather)
+    _, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=100")
+    data = map_data(html)
+    assert set(data["sites"]) == {"home", "dark"}
+    assert set(data["sites"]["home"]["clouds"]) == {1}
+    assert set(data["sites"]["dark"]["clouds"]) == {0}
+    at = data["times"][data["initial_index"]]
+    for key, cloudy in (("home", True), ("dark", False)):
+        site = data["sites"][key]
+        response = client.get("/api/sky-map", query_string={
+            "lat": site["latitude"], "lon": site["longitude"], "sky_ratio": site["sky_ratio"],
+            "at": at, "cloud": 1 if cloudy else 0,
+        })
+        assert response.json["overcast"] is cloudy
+        assert bool(response.json["stars"]) is not cloudy
+
+
+def test_map_json_cannot_inject_a_script(client):
+    _, html = page(client, '/sky?lat=0&lon=0&tz=UTC&name=</script><script>alert(1)</script>&date=2026-01-15')
+    assert "</script><script>alert(1)</script>" not in html
+    assert map_data(html)["sites"]["home"]["label"] == "</script><script>alert(1)</script>"
