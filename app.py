@@ -3,13 +3,14 @@
 Run it with:  flask run
 """
 
-from datetime import date, datetime, timedelta
+import math
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import numpy as np
-from flask import Flask, render_template, request
+from flask import Flask, jsonify, render_template, request
 
-from noxorbis import darksites, geocode, lightpollution, links, ranking, sky, weather
+from noxorbis import darksites, geocode, lightpollution, links, ranking, sky, skymap, weather
 
 app = Flask(__name__)
 
@@ -166,6 +167,14 @@ def night():
             "travel": travel,
         }
 
+    map_times = the_night.times
+    evening = datetime.combine(night_date, datetime.min.time(), tzinfo=ZoneInfo(place.timezone)) + timedelta(hours=20)
+    dark_indices = np.flatnonzero(the_night.after_dusk)
+    initial_index = min(dark_indices, key=lambda i: abs((map_times[i] - evening).total_seconds())) if len(dark_indices) else 0
+    map_sites = {"home": skymap.site_view(the_night, sky_brightness, cloud_cover, place.name or "Your location")}
+    if darker and darker.get("map"):
+        map_sites["dark"] = darker["map"]
+
     return render_template(
         "results.html",
         place=place,
@@ -184,7 +193,41 @@ def night():
         sky_choice=sky_choice,
         travel=travel,
         darker=darker,
+        sky_map={"sites": map_sites, "times": [t.isoformat() for t in map_times],
+                 "initial_index": int(initial_index), "equipment": equipment_key},
+        darker_search={**link_for(night_date), "travel": travel or 50},
     )
+
+
+@app.route("/api/sky-map")
+def sky_map_frame():
+    """An instantaneous chart; all services were consulted by the results page.
+
+    Coordinates and sky brightness are explicit so no per-user server state
+    or sticky session is needed. The calculation never contacts a service.
+    """
+    try:
+        latitude = float(request.args["lat"])
+        longitude = float(request.args["lon"])
+        ratio = float(request.args["sky_ratio"])
+        cloud_text = request.args.get("cloud")
+        cloud = float(cloud_text) if cloud_text is not None else None
+        if not all(math.isfinite(n) for n in (latitude, longitude, ratio)):
+            raise ValueError("Coordinates and sky brightness must be finite.")
+        if not 0 <= ratio <= 1_000_000:
+            raise ValueError("Sky brightness is out of range.")
+        if cloud is not None and (not math.isfinite(cloud) or not 0 <= cloud <= 1):
+            raise ValueError("Cloud cover is out of range.")
+        moment = datetime.fromisoformat(request.args["at"])
+        if moment.tzinfo is None or moment.utcoffset() is None:
+            raise ValueError("The time must include a timezone.")
+        equipment = ranking.EQUIPMENT[request.args.get("equipment", "eye")]
+        payload = skymap.frame(latitude, longitude, moment.astimezone(timezone.utc), equipment, ratio, cloud)
+    except (KeyError, ValueError, OverflowError) as error:
+        return jsonify(error=str(error) or "Invalid map settings."), 400
+    response = jsonify(payload)
+    response.headers["Cache-Control"] = "private, max-age=60"
+    return response
 
 
 def _sky_brightness(place, sky_choice, notices):
@@ -231,11 +274,13 @@ def _darker_sky(place, home_night, equipment, home_sky, home_result, miles, noti
     if site is None:
         return {"site": None, "miles": miles}
 
-    night_there = sky.observe_night(
-        site.latitude, site.longitude, home_night.date, home_night.timezone
-    )
+    site_timezone = geocode.timezone_at(site.latitude, site.longitude)
+    if not _is_timezone(site_timezone):
+        site_timezone = home_night.timezone
+    night_there = sky.observe_night(site.latitude, site.longitude, home_night.date, site_timezone)
+    clouds_there = _cloud_cover(night_there, [])
     result_there = ranking.rank(
-        night_there, equipment, site.brightness.ratio, _cloud_cover(night_there, [])
+        night_there, equipment, site.brightness.ratio, clouds_there
     )
 
     at_home = {s.id: s for s in home_result.sightings}
@@ -250,6 +295,7 @@ def _darker_sky(place, home_night, equipment, home_sky, home_result, miles, noti
             and RATING_ORDER.index(s.rating) > RATING_ORDER.index(at_home[s.id].rating)
         ),
         "has_forecast": any(s.cloud_cover is not None for s in result_there.sightings),
+        "map": skymap.site_view(night_there, site.brightness, clouds_there, f"Darker sky · {site.distance_miles:.0f} miles {site.direction}"),
     }
 
 

@@ -8,8 +8,8 @@ job of ranking.py.
 How it works
 ------------
 The night belonging to a calendar date runs from that date's evening to the
-next morning, so the calculation samples the 24 hours from local noon to
-local noon in STEP_MINUTES steps.  For each sample it works out the altitude
+next morning, so the calculation samples 24 elapsed hours starting at local
+noon in STEP_MINUTES steps. For each sample it works out the altitude
 of the Sun (which says how dark the sky is), the position of the Moon (which
 says how much moonlight there is and where), and the altitude and azimuth of
 every candidate object.  An object is kept as a target if it is at least a
@@ -106,7 +106,7 @@ class Night:
     latitude: float
     longitude: float
     timezone: str
-    times: list[datetime]        # local time of each sample, noon to noon
+    times: list[datetime]        # local time of each sample; 24 elapsed hours
     sun_altitude: np.ndarray     # degrees, one per sample
     moon_altitude: np.ndarray
     moon_azimuth: np.ndarray
@@ -155,7 +155,9 @@ def observe_night(latitude, longitude, date, tz_name="UTC"):
 
     def local_time(offset_minutes):
         """Minutes after the start of the window -> local datetime."""
-        return start + timedelta(minutes=round(float(offset_minutes)))
+        # Advance in UTC so the timestamps still match the ephemeris on
+        # nights when the local clock moves forward or back.
+        return (start_utc + timedelta(minutes=round(float(offset_minutes)))).astimezone(tz)
 
     earth = _eph["earth"]
     observer = earth + wgs84.latlon(latitude, longitude)
@@ -214,6 +216,46 @@ def observe_night(latitude, longitude, date, tz_name="UTC"):
         darkness=darkness,
         targets=targets,
     )
+
+
+def observe_moment(latitude, longitude, moment):
+    """One instantaneous sky, using the same targets as the nightly list."""
+    if not -90 <= latitude <= 90 or not -180 <= longitude <= 180:
+        raise ValueError("Coordinates are out of range.")
+    if moment.tzinfo is None or moment.utcoffset() is None:
+        raise ValueError("The time must include a timezone.")
+    if not EARLIEST_DATE <= moment.date() <= LATEST_DATE + timedelta(days=1):
+        raise ValueError("The time is outside the supported date range.")
+    t = _ts.from_datetimes([moment])
+    earth = _eph["earth"]
+    observer = earth + wgs84.latlon(latitude, longitude)
+    here = observer.at(t)
+    sun_alt = here.observe(_eph["sun"]).apparent().altaz()[0].degrees
+    moon_alt, moon_az, _ = here.observe(_eph["moon"]).apparent().altaz()
+    phase_angle = float(almanac.moon_phase(_eph, t[0]).degrees)
+    phase = MOON_PHASES[round(phase_angle / 45) % 8]
+    illumination = float(almanac.fraction_illuminated(_eph, "moon", t[0]))
+    after_dusk = sun_alt < CIVIL
+    targets = []
+    if after_dusk.any():
+        targets = _solar_system_targets(observer, t, after_dusk, phase, illumination)
+        targets += _deep_sky_targets(earth, t, latitude, longitude, after_dusk)
+    return Night(
+        date=moment.date(), latitude=latitude, longitude=longitude, timezone="UTC",
+        times=[moment], sun_altitude=sun_alt, moon_altitude=moon_alt.degrees,
+        moon_azimuth=moon_az.degrees, moon_phase=phase, moon_illumination=illumination,
+        sunset=None, sunrise=None, dark_from=None, dark_until=None,
+        darkness="civil" if after_dusk.any() else None, targets=targets,
+    )
+
+
+def star_positions(latitude, longitude, moment, ra_hours, dec_degrees):
+    """Apparent topocentric positions of a J2000 star catalog at one instant."""
+    observer = _eph["earth"] + wgs84.latlon(latitude, longitude)
+    stars = Star(ra_hours=np.asarray(ra_hours), dec_degrees=np.asarray(dec_degrees))
+    position = observer.at(_ts.from_datetime(moment)).observe(stars).apparent()
+    alt, az, _ = position.altaz()
+    return alt.degrees, az.degrees
 
 
 def _crossing(minutes, altitude, threshold, going_down):

@@ -158,8 +158,6 @@ def rank(night, equipment, sky_ratio, cloud_cover=None):
     is the forecast fraction of sky covered (0 to 1) at each of the night's
     time samples, or None if there is no forecast.
     """
-    gain = 5 * math.log10(equipment.aperture_mm / EYE_PUPIL_MM)
-    magnification = equipment.aperture_mm / EYE_PUPIL_MM
     if cloud_cover is None:
         clear = np.ones(len(night.times))
     else:
@@ -167,33 +165,12 @@ def rank(night, equipment, sky_ratio, cloud_cover=None):
         cloud_cover = np.asarray(cloud_cover, dtype=float)
         clear = np.minimum(1.0, (1.0 - cloud_cover) / (1.0 - NEGLIGIBLE_CLOUD))
 
-    # Sky background before moonlight, in units of the natural dark sky.
-    site_sky = 1.0 + sky_ratio + twilight_glow(night.sun_altitude)
-
     sightings, too_faint = [], 0
     for target in night.targets:
         up = night.after_dusk & (target.altitude >= target.min_altitude)
-        magnitude = target.magnitude
-        if magnitude is None:
-            magnitude = TYPICAL_MAGNITUDE.get(target.id)
-        if magnitude is None or not up.any():
+        if (target.magnitude is None and target.id not in TYPICAL_MAGNITUDE) or not up.any():
             continue
-
-        sky = site_sky
-        if target.kind != "Moon":
-            separation = angular_separation(
-                target.altitude, target.azimuth, night.moon_altitude, night.moon_azimuth
-            )
-            sky = sky + moonlight(
-                night.moon_illumination, night.moon_altitude, target.altitude, separation
-            )
-        sky_magnitude = NATURAL_SKY - 2.5 * np.log10(sky)
-
-        faintest_detectable = naked_eye_limit(sky_magnitude) + gain
-        apparent_faintness = (
-            magnitude + extinction(target.altitude) + _spread(target, magnification)
-        )
-        margin = faintest_detectable - apparent_faintness
+        margin, sky_magnitude = detection_margin(night, target, equipment, sky_ratio)
 
         ease = 1.0 / (1.0 + np.exp(-margin / SCORE_SCALE))
         # The tiny constant keeps the choice of time meaningful under total cloud.
@@ -234,6 +211,32 @@ def rank(night, equipment, sky_ratio, cloud_cover=None):
 
     sightings.sort(key=lambda s: (-s.score, -s.margin))
     return Ranking(sightings=sightings, too_faint=too_faint)
+
+
+def detection_margin(night, target, equipment, sky_ratio):
+    """Detectability at every sample, shared by the list and the sky map.
+
+    Also accepts arrays of point stars at a single moment. Clouds describe
+    the chance of a gap, rather than a change in an object's brightness.
+    """
+    gain = 5 * math.log10(equipment.aperture_mm / EYE_PUPIL_MM)
+    magnification = equipment.aperture_mm / EYE_PUPIL_MM
+    background = 1.0 + sky_ratio + twilight_glow(night.sun_altitude)
+    if target.kind != "Moon":
+        separation = angular_separation(
+            target.altitude, target.azimuth, night.moon_altitude, night.moon_azimuth
+        )
+        background = background + moonlight(
+            night.moon_illumination, night.moon_altitude, target.altitude, separation
+        )
+    sky_magnitude = NATURAL_SKY - 2.5 * np.log10(background)
+    magnitude = target.magnitude
+    if magnitude is None:
+        magnitude = TYPICAL_MAGNITUDE[target.id]
+    margin = naked_eye_limit(sky_magnitude) + gain - (
+        magnitude + extinction(target.altitude) + _spread(target, magnification)
+    )
+    return margin, sky_magnitude
 
 
 def _rating(margin):

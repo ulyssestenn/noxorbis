@@ -1,0 +1,70 @@
+<section id="sky-map" class="sky-map" aria-labelledby="map-heading" hidden
+         data-frame-url="{{ url_for('sky_map_frame') }}">
+    <div class="map-heading">
+        <div>
+            <p class="eyebrow">Where to look</p>
+            <h2 id="map-heading">Your visible sky</h2>
+        </div>
+        <label class="map-site-label">View from
+            <select id="map-site">
+                <option value="home">Your location</option>
+                {% if 'dark' in sky_map.sites %}<option value="dark">Nearby darker location</option>{% endif %}
+            </select>
+        </label>
+    </div>
+    {% if 'dark' not in sky_map.sites %}
+    <p class="section-note">
+        {% if not travel %}<a href="{{ url_for('night', **darker_search) }}#sky-map">Find a darker sky within 50 miles</a>.
+        Choose a different travel distance above to search farther afield.{% else %}
+        A comparison appears here when a darker location is found within your travel distance.{% endif %}
+    </p>
+    {% endif %}
+    <div class="map-time-control">
+        <label for="map-time">Sky at <output id="map-clock" for="map-time"></output></label>
+        <div class="map-slider-row">
+            <button type="button" id="map-earlier" aria-label="Thirty minutes earlier">−30m</button>
+            <input id="map-time" type="range" min="0" max="{{ sky_map.times | length - 1 }}" step="1"
+                   value="{{ sky_map.initial_index }}" aria-describedby="map-time-note">
+            <button type="button" id="map-later" aria-label="Thirty minutes later">+30m</button>
+        </div>
+        <p id="map-time-note" class="section-note">Move through the night in five-minute steps. Both locations use the same moment.</p>
+    </div>
+    <div class="map-layout">
+        <div class="map-chart-wrap">
+            <svg id="sky-chart" viewBox="0 0 600 600" role="img" aria-labelledby="chart-title chart-description">
+                <title id="chart-title">Visible sky from your selected location</title>
+                <desc id="chart-description">A view looking up: overhead is at the center and the horizon is at the edge. North is initially at the top, east on the left. Only stars and targets estimated to be observable are shown. Use the object selector for details.</desc>
+                <defs><clipPath id="sky-disc"><circle cx="300" cy="300" r="260"/></clipPath></defs>
+                <g id="map-drawing"></g>
+            </svg>
+            <p id="map-empty" class="map-empty" hidden></p>
+            <div class="map-view-controls" aria-label="Adjust sky view">
+                <button type="button" id="map-rotate-left" aria-label="Rotate sky left">↶</button>
+                <button type="button" id="map-rotate-right" aria-label="Rotate sky right">↷</button>
+                <button type="button" id="map-zoom-in" aria-label="Zoom in">+</button>
+                <button type="button" id="map-zoom-out" aria-label="Zoom out">−</button>
+                <button type="button" id="map-reset">Whole sky</button>
+            </div>
+        </div>
+        <aside class="map-sidebar" aria-label="Sky conditions and selected object">
+            <p id="map-place" class="map-place"></p>
+            <p id="map-conditions"></p>
+            <p id="map-weather" class="map-weather"></p>
+            <p id="map-status" role="status" aria-live="polite">Loading the sky…</p>
+            <button type="button" id="map-retry" hidden>Try again</button>
+            <label class="map-object-label" for="map-object">Find an object on this map</label>
+            <select id="map-object"><option value="">Choose an object</option></select>
+            <div id="map-detail" class="map-detail"></div>
+            <label class="map-check"><input id="map-lines" type="checkbox" checked> Constellation guides</label>
+            <label class="map-check"><input id="map-new" type="checkbox" {% if 'dark' not in sky_map.sites %}disabled{% endif %}> Highlight gains over your location</label>
+            <p class="map-legend"><span class="legend-star">●</span> Naked-eye stars
+                <span class="legend-target">◇</span> Recommended targets
+                <span class="legend-new">○</span> Visible only at the darker site</p>
+        </aside>
+    </div>
+    <p class="section-note map-note">Stars are naked-eye landmarks, with a catalog limit of magnitude 6.
+        Highlighted targets are estimated for {{ equipment_used.assumed }}.
+        Visibility includes light pollution, twilight, moonlight, and height above the horizon.
+        Constellation guides connect visible stars. Buildings and trees are not included.</p>
+</section>
+<noscript><p>The interactive map needs JavaScript. The observing list and individual sky chart links work without it.</p></noscript>
