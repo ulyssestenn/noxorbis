@@ -9,7 +9,11 @@
 </head>
 <body>
     <header class="site-header">
-        <a class="wordmark" href="{{ url_for('index') }}">Nox <span>Orbis</span></a>
+        <a class="wordmark" href="{{ url_for('index') }}" aria-label="Nox Orbis home">
+            <span class="wordmark-name">Nox <span>Orbis</span></span>
+            <img class="wordmark-logo" src="{{ url_for('static', filename='nox-orbis-logo.png') }}"
+                 alt="" width="1024" height="1024" decoding="async">
+        </a>
     </header>
 
     <main>

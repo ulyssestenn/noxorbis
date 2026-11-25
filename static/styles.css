@@ -125,20 +125,43 @@ main,
 }
 
 .site-header {
-    padding-top: 1.25rem;
-    padding-bottom: 1.25rem;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
 }
 
 .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(0.5rem, 2vw, 1.5rem);
+    max-width: 100%;
     color: var(--text);
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.35rem;
+    font-size: clamp(2rem, 6vw, 4rem);
+    line-height: 1.1;
     letter-spacing: 0.04em;
     text-decoration: none;
 }
 
-.wordmark span {
+.wordmark-name {
+    min-width: 0;
+}
+
+.wordmark-name > span {
     color: var(--accent);
+}
+
+.wordmark-logo {
+    display: block;
+    flex: 0 0 auto;
+    width: clamp(3rem, 10vw, 6rem);
+    height: auto;
+    border-radius: 20%;
+}
+
+.wordmark:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0.35rem;
+    border-radius: 0.25rem;
 }
 
 main {
