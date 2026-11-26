@@ -99,6 +99,13 @@ def area_map_url(latitude, longitude):
     })
 
 
+def light_pollution_map_url(latitude, longitude):
+    """Open regional sky-brightness zones, centered on this location."""
+    return "https://www.lightpollutionmap.info/#" + urlencode({
+        "zoom": 8, "lat": f"{latitude:.4f}", "lon": f"{longitude:.4f}",
+    })
+
+
 def chart_url(sighting, latitude, longitude):
     """A Stellarium Web chart of the sky at the recommended moment.
 

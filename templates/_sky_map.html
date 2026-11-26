@@ -48,6 +48,14 @@
         </div>
         <aside class="map-sidebar" aria-label="Sky conditions and selected object">
             <p id="map-place" class="map-place"></p>
+            <p class="map-location-links">
+                {% if darker and darker.site %}
+                <a id="map-google-link" href="{{ area_map_url(darker.site.latitude, darker.site.longitude) }}"
+                   target="_blank" rel="noopener" hidden>Explore in Google Maps</a>
+                {% endif %}
+                <a id="map-pollution-link" href="{{ sky_map.sites.home.pollution_url }}"
+                   target="_blank" rel="noopener">View light-pollution zones</a>
+            </p>
             <p id="map-conditions"></p>
             <p id="map-weather" class="map-weather"></p>
             <p id="map-status" role="status" aria-live="polite">Loading the sky…</p>

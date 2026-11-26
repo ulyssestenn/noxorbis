@@ -54,6 +54,8 @@
 .map-view-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; }
 .map-sidebar { min-width: 0; font-size: 0.9rem; }
 .map-place { font-weight: 600; margin-top: 0; }
+.map-location-links { display: grid; gap: 0.4rem; margin-top: -0.4rem; }
+.map-location-links [hidden] { display: none; }
 .map-weather { color: var(--accent); }
 #map-status { color: var(--text-muted); min-height: 2.8rem; }
 .map-object-label { margin-top: 1.25rem; margin-bottom: 0.35rem; }
@@ -494,6 +496,19 @@ button:disabled {
     font-size: 0.8rem;
     vertical-align: middle;
 }
+
+/* Observing list tabs; both sections remain visible without JavaScript. */
+.observing-lists { margin-top: 2rem; scroll-margin-top: 1rem; }
+.observing-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; border-bottom: 1px solid var(--border); }
+.observing-tabs[hidden], .observing-lists [role="tabpanel"][hidden],
+.observing-lists.is-tabbed .list-heading { display: none; }
+.observing-tabs button { padding: 0.65rem 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
+    background: none; color: var(--text-muted); font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.25rem, 4vw, 1.7rem); font-weight: normal; }
+.observing-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.observing-tabs button:hover { color: var(--text); }
+.observing-lists [role="tabpanel"] { padding-top: 0.25rem; }
+.observing-lists [role="tabpanel"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Sightings table */
 

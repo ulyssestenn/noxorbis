@@ -253,7 +253,10 @@ def test_staying_put_does_not_search_for_darker_skies(client, monkeypatch):
 
     monkeypatch.setattr(darksites, "find", must_not_be_called)
     _, html = page(client, "/sky?location=Boston&date=2026-01-15")
-    assert "With a darker sky" not in html
+    assert 'id="list-dark"' in html
+    assert "find a darker sky within 50 miles" in html
+    assert 'data-map-site="dark"' not in html
+    assert 'id="map-google-link"' not in html
 
 
 def test_darker_site_lists_what_it_would_add(client, monkeypatch):
@@ -287,6 +290,17 @@ def test_no_darker_site_in_range(client, monkeypatch):
     monkeypatch.setattr(darksites, "find", lambda *args: None)
     _, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=25")
     assert "no meaningfully darker sky on land within 25 miles" in html
+    assert 'id="map-google-link"' not in html
+
+
+def test_darker_list_stays_empty_if_no_new_targets_are_visible(client, monkeypatch):
+    monkeypatch.setattr(darksites, "find", lambda *args: dark_site(BOSTON.latitude, BOSTON.longitude, 9))
+    status, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=25")
+    assert status == 200
+    darker_panel = html.split('id="list-dark"')[1].split('</section>')[0]
+    assert "Nothing new comes within reach" in darker_panel
+    assert '<table' not in darker_panel
+    assert "Explore in Google Maps" in darker_panel
 
 
 def test_darker_site_search_failure_is_not_fatal(client, monkeypatch):
@@ -303,7 +317,9 @@ def test_darker_site_search_failure_is_not_fatal(client, monkeypatch):
 def test_made_up_travel_distance_is_ignored(client, monkeypatch):
     monkeypatch.setattr(darksites, "find", lambda *args: dark_site())
     _, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=99999")
-    assert "With a darker sky" not in html
+    assert 'value="0" selected' in html
+    assert "to compare the observing lists" in html
+    assert 'data-map-site="dark"' not in html
 
 
 def test_use_my_location_link_works(client):

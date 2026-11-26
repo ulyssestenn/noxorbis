@@ -1,0 +1,81 @@
+<section id="observing-lists" class="observing-lists" aria-label="Observing lists">
+    <div class="observing-tabs" aria-label="Choose an observing list" hidden>
+        <button type="button" id="list-tab-home" aria-controls="list-home">
+            Tonight's best <span class="count">{{ result.sightings | length }}</span>
+        </button>
+        <button type="button" id="list-tab-dark" aria-controls="list-dark">
+            Darker sky{% if darker and darker.site %} <span class="count">{{ darker.new | length }}</span>{% endif %}
+        </button>
+    </div>
+
+    <section id="list-home">
+        <h2 class="list-heading">Tonight's best <span class="count">{{ result.sightings | length }}</span></h2>
+        <p class="section-note">
+            Ranked for {{ equipment_used.assumed }} at your location.
+            <em>About</em> explains what an object is; <em>Sky chart</em> opens a
+            star map for this place at the object's best time, facing it.
+            {% if result.too_faint %}
+            {{ result.too_faint }} more object{{ "s are" if result.too_faint != 1 else " is" }} up
+            but too faint for this equipment under this sky.
+            {% endif %}
+        </p>
+        {% if result.sightings %}
+        {{ sightings_table(result.sightings, night.latitude, night.longitude) }}
+        {% else %}
+        <p class="empty">Nothing is within reach of this equipment on this night.</p>
+        {% endif %}
+    </section>
+
+    <section id="list-dark" class="darker">
+        <h2 class="list-heading">With a darker sky</h2>
+        {% if darker and darker.site %}
+        {% set site = darker.site %}
+        <p class="darker-summary">
+            About <strong>{{ site.distance_miles | round | int }} miles {{ site.direction }}</strong>
+            of here in a straight line the sky darkens to
+            <strong>{{ "%.1f" | format(site.brightness.magnitude) }} mag/arcsec²</strong>
+            ({{ site.brightness.description | lower }}), against
+            {{ "%.1f" | format(sky_brightness.magnitude) }} where you are.
+            <span class="darker-where">
+                {{ "%.3f" | format(site.latitude | abs) }}° {{ "N" if site.latitude >= 0 else "S" }},
+                {{ "%.3f" | format(site.longitude | abs) }}° {{ "E" if site.longitude >= 0 else "W" }}
+                · <a href="{{ area_map_url(site.latitude, site.longitude) }}"
+                     target="_blank" rel="noopener">Explore in Google Maps</a>
+            </span>
+        </p>
+        <p class="section-note">
+            This is the darkest sky within {{ darker.miles }} miles according to the
+            atlas, not a recommended observing site: check the map for somewhere
+            you can legally and safely stop.
+            {% if darker.has_forecast %}Scores use the cloud forecast for that spot.{% endif %}
+            Times below are in {{ darker.map.timezone | replace("_", " ") }}.
+        </p>
+        {% if darker.new %}
+        <h3>
+            {{ darker.new | length }} more object{{ "s" if darker.new | length != 1 }} you could see there
+            {%- if darker.easier %}, and {{ darker.easier }} from your list would be easier{% endif %}
+        </h3>
+        <p class="section-note">Newly visible targets, ranked for {{ equipment_used.assumed }}.</p>
+        {{ sightings_table(darker.new, site.latitude, site.longitude, 'dark') }}
+        {% else %}
+        <p class="empty">
+            Nothing new comes within reach of {{ equipment_used.assumed }} there{% if darker.easier %},
+            though {{ darker.easier }} object{{ "s" if darker.easier != 1 }} from your list would be easier{% endif %}.
+        </p>
+        {% endif %}
+        {% elif darker %}
+        <p class="empty">
+            There's no meaningfully darker sky on land within {{ darker.miles }} miles.
+            {% if sky_brightness.ratio < 0.58 %}Yours is already about as dark as it gets.{% endif %}
+            Choose a larger travel distance above to search farther afield.
+        </p>
+        {% elif travel %}
+        <p class="empty">The search for darker skies couldn't be completed.
+            <a href="{{ url_for('night', **darker_search) }}#observing-lists">Try the search again</a>.</p>
+        {% else %}
+        <p class="empty">Choose how far you're willing to travel above, or
+            <a href="{{ url_for('night', **darker_search) }}#observing-lists">find a darker sky within 50 miles</a>,
+            to compare the observing lists.</p>
+        {% endif %}
+    </section>
+</section>
