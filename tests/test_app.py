@@ -1,5 +1,6 @@
 """Tests of the web pages, with every outside service stubbed out."""
 
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 import json
 import re
@@ -8,7 +9,7 @@ import pytest
 
 import app as app_module
 from app import app
-from noxorbis import darksites, geocode, lightpollution, weather
+from noxorbis import darksites, geocode, lightpollution, ranking, weather
 
 BOSTON = geocode.Place("Boston, Massachusetts, United States", 42.3601, -71.0589, "America/New_York")
 BOSTON_UK = geocode.Place("Boston, England, United Kingdom", 52.9769, -0.0266, "Europe/London")
@@ -257,6 +258,7 @@ def test_staying_put_does_not_search_for_darker_skies(client, monkeypatch):
     assert "find a darker sky within 50 miles" in html
     assert 'data-map-site="dark"' not in html
     assert 'id="map-google-link"' not in html
+    assert 'class="darker-badge"' not in html
 
 
 def test_darker_site_lists_what_it_would_add(client, monkeypatch):
@@ -291,6 +293,46 @@ def test_no_darker_site_in_range(client, monkeypatch):
     _, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=25")
     assert "no meaningfully darker sky on land within 25 miles" in html
     assert 'id="map-google-link"' not in html
+    assert 'class="darker-badge"' not in html
+
+
+@pytest.mark.parametrize("home_rating, dark_rating, improves", [
+    ("Challenging", "Challenging", False),
+    ("Challenging", "Visible", True),
+    ("Challenging", "Easy", True),
+    ("Visible", "Challenging", False),
+    ("Visible", "Visible", False),
+    ("Visible", "Easy", True),
+    ("Easy", "Challenging", False),
+    ("Easy", "Visible", False),
+    ("Easy", "Easy", False),
+])
+def test_darker_site_badge_identifies_rating_improvements_only(client, monkeypatch, home_rating, dark_rating, improves):
+    monkeypatch.setattr(darksites, "find", lambda *args: dark_site())
+    original_rank = ranking.rank
+
+    def controlled_ratings(night, equipment, sky_ratio, cloud_cover=None):
+        result = original_rank(night, equipment, sky_ratio, cloud_cover)
+        jupiter = next(s for s in result.sightings if s.id == "Jupiter")
+        home = night.longitude == BOSTON.longitude
+        sightings = [replace(jupiter, rating=home_rating if home else dark_rating, score=20 if home else 95)]
+        if not home:
+            sightings.append(next(s for s in result.sightings if s.id == "M42"))
+        return ranking.Ranking(sightings, result.too_faint)
+
+    monkeypatch.setattr(ranking, "rank", controlled_ratings)
+    status, html = page(client, "/sky?location=Boston&date=2026-01-15&travel=100")
+    assert status == 200
+    home = html.split('id="list-home">')[1].split('</section>')[0]
+    there = html.split('id="list-dark"')[1].split('</section>')[0]
+    transitions = re.findall(r'<span class="rating-change">([^<]+)</span>', home)
+    assert transitions == ([f"{home_rating} → {dark_rating}"] if improves else [])
+    assert home.count('class="darker-badge"') == int(improves)
+    assert ("Easier at darker site:" in home) == improves
+    assert ("1 from your list would be easier" in there) == improves
+    assert '<span class="object-id">M42</span>' in there
+    assert '<span class="object-id">Jupiter</span>' not in there
+    assert 'class="darker-badge"' not in there
 
 
 def test_darker_list_stays_empty_if_no_new_targets_are_visible(client, monkeypatch):
@@ -312,6 +354,7 @@ def test_darker_site_search_failure_is_not_fatal(client, monkeypatch):
     assert status == 200
     assert "darker skies nearby couldn&#39;t be completed" in html
     assert "Jupiter" in html
+    assert 'class="darker-badge"' not in html
 
 
 def test_made_up_travel_distance_is_ignored(client, monkeypatch):
