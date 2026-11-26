@@ -158,8 +158,18 @@ verified 239 target links and 359 named-star links. Seven deep-sky objects and
 record instead. Unnamed chart stars also link to their HIP records in SIMBAD.
 Catalog links use the official CfA Harvard mirror.
 The darker-area link opens a coordinate pin in Google Maps, where users can
-explore the area and request directions. There is no separate directions
-button. Search distances are straight-line distances, not road mileage.
+explore the area and request directions. It appears directly below the darker
+location's name in the map sidebar as well as in its observing list. Search
+distances are straight-line distances, not road mileage. **View light-pollution
+zones** opens Light Pollution Map centered on the selected location; the sky
+brightness summary also links to the map around the starting location.
+
+The observing lists share two tabs: **Tonight's best** is selected by default,
+and **Darker sky** contains only newly visible objects, with a summary of how
+many existing targets become easier. The tabs support arrow keys and Home/End.
+Both lists remain readable without JavaScript. When no darker location is
+available, the second tab explains how to search or why no result was found.
+
 No Wikipedia or SIMBAD request is made while rendering the app; users open
 external pages only by choosing a link. Article text is not bundled.
 

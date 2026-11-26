@@ -78,6 +78,9 @@
         byId("map-clock").textContent = label;
         slider.setAttribute("aria-valuetext", label);
         byId("map-place").textContent = site.label;
+        const googleLink = byId("map-google-link");
+        if (googleLink) googleLink.hidden = siteSelect.value !== "dark";
+        byId("map-pollution-link").href = site.pollution_url;
         updateWindow();
     }
 

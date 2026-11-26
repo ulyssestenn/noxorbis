@@ -72,9 +72,40 @@ test('map controls, darker-site gains, selection, weather and retries work toget
         return {ok: response.status === 200, json: async () => response.body};
     };
     try {
+        // Without JavaScript, both lists and their chart links remain readable.
+        assert.equal(document.querySelector('.observing-tabs').hidden, true);
+        assert.equal(get('list-home').hidden, false);
+        assert.equal(get('list-dark').hidden, false);
+        window.eval(readFileSync(path.join(root, 'static/observing-lists.js'), 'utf8'));
+        assert.equal(document.querySelector('.observing-tabs').getAttribute('role'), 'tablist');
+        assert.equal(get('list-tab-home').getAttribute('aria-selected'), 'true');
+        assert.equal(get('list-home').hidden, false);
+        assert.equal(get('list-dark').hidden, true);
+        get('list-tab-dark').click();
+        assert.equal(get('list-home').hidden, true);
+        assert.equal(get('list-dark').hidden, false);
+        const homeIds = new Set([...get('list-home').querySelectorAll('.object-id')].map(n => n.textContent));
+        const darkIds = [...get('list-dark').querySelectorAll('.object-id')].map(n => n.textContent);
+        assert.ok(darkIds.length > 0);
+        assert.ok(darkIds.every(id => !homeIds.has(id)), 'the darker list contains only newly visible targets');
+        assert.equal(Number(get('list-tab-dark').querySelector('.count').textContent), darkIds.length);
+        get('list-tab-dark').dispatchEvent(new window.KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
+        assert.equal(document.activeElement.id, 'list-tab-home');
+        assert.equal(get('list-home').hidden, false);
+        assert.equal(get('list-tab-dark').tabIndex, -1);
+        get('list-tab-home').dispatchEvent(new window.KeyboardEvent('keydown', {key: 'End', bubbles: true}));
+        assert.equal(document.activeElement.id, 'list-tab-dark');
+        get('list-tab-dark').dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Home', bubbles: true}));
+        assert.equal(document.activeElement.id, 'list-tab-home');
+
         window.eval(readFileSync(path.join(root, 'static/sky-map.js'), 'utf8'));
         await waitFor(() => settled() && get('map-status').textContent.includes('naked-eye stars'));
         assert.equal(get('sky-map').hidden, false);
+        assert.equal(get('map-google-link').hidden, true);
+        assert.equal(get('map-pollution-link').href, 'https://www.lightpollutionmap.info/#zoom=8&lat=42.3601&lon=-71.0589');
+        const requestsBeforeTabs = fetches;
+        get('list-tab-dark').click(); get('list-tab-home').click();
+        assert.equal(fetches, requestsBeforeTabs, 'switching lists does not recalculate the map');
         assert.ok(document.querySelectorAll('.map-star').length > 400);
         assert.match(get('map-weather').textContent, /20%.*gaps/);
         const nightlyMoonPicture = document.querySelector('.moon-phase-picture').outerHTML;
@@ -120,6 +151,9 @@ test('map controls, darker-site gains, selection, weather and retries work toget
 
         get('map-site').value = 'dark'; change('map-site');
         await waitFor(settled);
+        assert.equal(get('map-google-link').hidden, false);
+        assert.equal(get('map-google-link').href, 'https://www.google.com/maps/search/?api=1&query=42.7700%2C-72.7600');
+        assert.equal(get('map-pollution-link').href, 'https://www.lightpollutionmap.info/#zoom=8&lat=42.7700&lon=-72.7600');
         assert.equal(get('window-time').textContent, config.sites.dark.window.time_label);
         assert.match(get('window-heading').textContent, /darker location/);
         assert.equal(document.querySelectorAll('.map-deepsky').length, 0);
@@ -152,6 +186,8 @@ test('map controls, darker-site gains, selection, weather and retries work toget
         document.querySelector('.map-jump[data-map-site="home"][data-map-object="Jupiter"]').click();
         await waitFor(settled);
         assert.equal(get('map-site').value, 'home');
+        assert.equal(get('map-google-link').hidden, true);
+        assert.equal(get('map-pollution-link').href, 'https://www.lightpollutionmap.info/#zoom=8&lat=42.3601&lon=-71.0589');
         assert.equal(get('map-object').value, 'Jupiter');
 
         mode = 'overcast'; get('map-later').click(); await waitFor(settled);

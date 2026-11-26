@@ -53,6 +53,7 @@ def template_helpers():
         "object_details_link": links.details_link,
         "chart_url": links.chart_url,
         "area_map_url": links.area_map_url,
+        "light_pollution_map_url": links.light_pollution_map_url,
         "appearance_description": appearance.describe,
         "catalog_coverage": catalog.coverage,
         "moon_graphic": moon.graphic,
@@ -181,6 +182,8 @@ def night():
     map_sites["home"]["window"] = observing_window
     if darker and darker.get("map"):
         map_sites["dark"] = darker["map"]
+    for site in map_sites.values():
+        site["pollution_url"] = links.light_pollution_map_url(site["latitude"], site["longitude"])
 
     return render_template(
         "results.html",
