@@ -561,6 +561,21 @@ button:disabled {
     font-size: 0.85rem;
 }
 
+.darker-badge {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 0.35rem;
+    margin: 0.35rem 0 0.15rem;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    color: var(--easy);
+    font-size: 0.8rem;
+    font-weight: normal;
+}
+
+.rating-change { white-space: nowrap; }
+
 .object-links {
     display: flex;
     gap: 1rem;

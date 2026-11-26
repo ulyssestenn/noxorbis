@@ -166,7 +166,10 @@ brightness summary also links to the map around the starting location.
 
 The observing lists share two tabs: **Tonight's best** is selected by default,
 and **Darker sky** contains only newly visible objects, with a summary of how
-many existing targets become easier. The tabs support arrow keys and Home/End.
+many existing targets become easier. Those existing objects receive an
+**Easier at darker site** badge in Tonight's best, showing the rating change
+(for example, Challenging → Easy). A higher score within the same rating does
+not receive a badge. The tabs support arrow keys and Home/End.
 Both lists remain readable without JavaScript. When no darker location is
 available, the second tab explains how to search or why no result was found.
 

@@ -297,16 +297,18 @@ def _darker_sky(place, home_night, equipment, home_sky, home_result, miles, noti
     map_there["window"] = planning.recommend(night_there, equipment, site.brightness.ratio, clouds_there)
 
     at_home = {s.id: s for s in home_result.sightings}
+    easier_ratings = {
+        s.id: s.rating
+        for s in result_there.sightings
+        if s.id in at_home
+        and RATING_ORDER.index(s.rating) > RATING_ORDER.index(at_home[s.id].rating)
+    }
     return {
         "site": site,
         "miles": miles,
         "new": [s for s in result_there.sightings if s.id not in at_home],
-        "easier": sum(
-            1
-            for s in result_there.sightings
-            if s.id in at_home
-            and RATING_ORDER.index(s.rating) > RATING_ORDER.index(at_home[s.id].rating)
-        ),
+        "easier": len(easier_ratings),
+        "easier_ratings": easier_ratings,
         "has_forecast": any(s.cloud_cover is not None for s in result_there.sightings),
         "map": map_there,
     }

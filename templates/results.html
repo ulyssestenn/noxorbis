@@ -34,6 +34,14 @@
                         {% if s.details.phase %}{{ s.details.phase }}, {{ (s.details.illumination * 100) | round | int }}% lit,{% else %}{{ s.kind }}{% endif %}
                         in {{ s.constellation }}
                     </span>
+                    {% if site_key == 'home' and darker and darker.site %}
+                    {% set better_rating = darker.easier_ratings.get(s.id) %}
+                    {% if better_rating %}
+                    <span class="darker-badge">Easier at darker site:
+                        <span class="rating-change">{{ s.rating }} → {{ better_rating }}</span>
+                    </span>
+                    {% endif %}
+                    {% endif %}
                     <span class="object-links">
                         <button type="button" class="map-jump" hidden data-map-site="{{ site_key }}"
                                 data-map-object="{{ s.id }}" data-map-time="{{ s.best_time.isoformat() }}">Show on map</button>
