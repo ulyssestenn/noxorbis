@@ -5,7 +5,7 @@
             <input type="text" id="location" name="location" value="{{ location or '' }}"
                    placeholder="City, or latitude, longitude" autocomplete="off" required
                    {% if autofocus %}autofocus{% endif %}>
-            <button type="button" class="secondary" id="locate" hidden
+            <button type="button" class="btn-ghost secondary" id="locate" hidden
                     title="Use this device's location">Use my location</button>
         </div>
         <p class="field-message" id="locate-message" role="status" hidden></p>
@@ -32,7 +32,7 @@
             {% endfor %}
         </select>
     </label>
-    <button type="submit">Show the sky</button>
+    <button type="submit" class="btn-primary">Show the sky</button>
     <details class="search-advanced" {% if sky_choice != "auto" %}open{% endif %}>
         <summary>Advanced settings{% if sky_choice != "auto" %} <span>· light-pollution override active</span>{% endif %}</summary>
         <div class="advanced-fields">

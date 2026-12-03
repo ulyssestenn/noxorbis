@@ -3,17 +3,39 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#070b14">
+    <meta name="theme-color" content="#090a0c">
     <title>{% block title %}Nox Orbis{% endblock %}</title>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("noxorbis-theme") === "redlight") {
+                    document.documentElement.dataset.theme = "redlight";
+                    var meta = document.querySelector('meta[name="theme-color"]');
+                    if (meta) meta.setAttribute("content", "#000000");
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
     <header class="site-header">
-        <a class="wordmark" href="{{ url_for('index') }}" aria-label="Nox Orbis home">
-            <span class="wordmark-name">Nox <span>Orbis</span></span>
-            <img class="wordmark-logo" src="{{ url_for('static', filename='nox-orbis-logo.png') }}"
-                 alt="" width="1024" height="1024" decoding="async">
-        </a>
+        <div class="header-inner">
+            <a class="wordmark" href="{{ url_for('index') }}" aria-label="Nox Orbis home">
+                {% include "_logo_mark.html" %}
+                <span class="wordmark-name">Nox <span>Orbis</span></span>
+            </a>
+            <div class="header-controls">
+                {% block header_controls %}{% endblock %}
+                <button type="button" id="redlight-toggle" class="btn-ghost redlight-toggle"
+                        aria-pressed="false" hidden
+                        title="Switch to red-light mode to preserve dark adaptation outdoors">
+                    <span class="redlight-dot" aria-hidden="true"></span>
+                    <span>Night red</span>
+                </button>
+            </div>
+        </div>
     </header>
 
     <main>

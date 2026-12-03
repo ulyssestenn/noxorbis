@@ -71,6 +71,25 @@
         }).format(new Date(instant));
     }
 
+    const cloudButtons = [...document.querySelectorAll(".cloud-hour[data-cloud-time]")];
+
+    function syncCloudButtons() {
+        if (!cloudButtons.length) return;
+        const current = Date.parse(currentTime());
+        let nearestBtn = null;
+        let nearestDiff = Infinity;
+        cloudButtons.forEach(btn => {
+            const diff = Math.abs(Date.parse(btn.dataset.cloudTime) - current);
+            if (diff < nearestDiff) {
+                nearestDiff = diff;
+                nearestBtn = btn;
+            }
+        });
+        cloudButtons.forEach(btn => {
+            btn.setAttribute("aria-pressed", String(btn === nearestBtn && nearestDiff <= 3600000));
+        });
+    }
+
     function updateClock() {
         const site = data.sites[siteSelect.value];
         byId("map-new").disabled = siteSelect.value !== "dark";
@@ -81,6 +100,7 @@
         const googleLink = byId("map-google-link");
         if (googleLink) googleLink.hidden = siteSelect.value !== "dark";
         byId("map-pollution-link").href = site.pollution_url;
+        syncCloudButtons();
         updateWindow();
     }
 
@@ -373,6 +393,15 @@
     byId("map-zoom-in").addEventListener("click", () => { zoom = Math.min(4, zoom * 1.5); render(); });
     byId("map-zoom-out").addEventListener("click", () => { zoom = Math.max(1, zoom / 1.5); render(); });
     byId("map-reset").addEventListener("click", () => { zoom = 1; center = [300, 300]; rotation = 0; render(); });
+    cloudButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            const wanted = Date.parse(button.dataset.cloudTime);
+            const nearest = data.times.reduce((best, t, i) =>
+                Math.abs(Date.parse(t) - wanted) < Math.abs(Date.parse(data.times[best]) - wanted) ? i : best, 0);
+            slider.value = nearest;
+            loadFrame();
+        });
+    });
     document.querySelectorAll(".map-jump").forEach(button => {
         button.addEventListener("click", () => {
             const key = button.dataset.mapSite;

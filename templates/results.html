@@ -25,7 +25,7 @@
         </thead>
         <tbody>
             {% for s in sightings %}
-            <tr>
+            <tr data-kind="{{ s.kind }}" data-rating="{{ s.rating }}">
                 <td class="number rank">{{ loop.index }}</td>
                 <th scope="row">
                     <span class="object-id">{{ s.id }}</span>
@@ -69,9 +69,9 @@
                 <td data-label="Rating"><span class="rating rating-{{ s.rating | lower }}">{{ s.rating }}</span></td>
                 <td data-label="Score" class="number">{{ s.score }}</td>
                 <td data-label="Magnitude" class="number">{{ magnitude(s.magnitude, s.details) }}</td>
-                <td data-label="Best at">{{ s.best_time | clock }}</td>
-                <td data-label="Look">{{ s.best_altitude | round | int }}° up, {{ s.best_direction }}</td>
-                <td data-label="Visible">{{ s.visible_from | clock }} – {{ s.visible_until | clock }}</td>
+                <td data-label="Best at" class="mono-cell">{{ s.best_time | clock }}</td>
+                <td data-label="Look" class="mono-cell">{{ s.best_altitude | round | int }}° up, {{ s.best_direction }}</td>
+                <td data-label="Visible" class="mono-cell">{{ s.visible_from | clock }} – {{ s.visible_until | clock }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -79,19 +79,37 @@
 {% endmacro %}
 
 {% block main %}
-{% include "_search_form.html" %}
+<details class="search-drawer">
+    <summary class="search-drawer-bar">
+        <span class="search-summary-items">
+            <strong>{{ place.name or location }}</strong>
+            <span class="sep" aria-hidden="true">·</span>
+            <span class="mono">{{ today }}</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>{{ equipment_used.label }}</span>
+            {% if travel %}<span class="sep" aria-hidden="true">·</span><span>{{ travel }} mi</span>{% endif %}
+            {% if sky_choice != "auto" %}<span class="sep" aria-hidden="true">·</span><span class="override-flag">Custom sky</span>{% endif %}
+        </span>
+        <span class="search-drawer-action">Edit search</span>
+    </summary>
+    <div class="search-drawer-body">
+        {% include "_search_form.html" %}
+    </div>
+</details>
 
 <section class="night-heading">
-    <p class="eyebrow">Night of {{ night.date | longdate }}</p>
-    <h1>{{ place.name or "Your coordinates" }}</h1>
-    <p class="coordinates">
-        {{ "%.3f" | format(night.latitude | abs) }}° {{ "N" if night.latitude >= 0 else "S" }},
-        {{ "%.3f" | format(night.longitude | abs) }}° {{ "E" if night.longitude >= 0 else "W" }}
-        · times in {{ night.timezone | replace("_", " ") }}
-    </p>
+    <div class="night-heading-main">
+        <p class="eyebrow">Night of {{ night.date | longdate }}</p>
+        <h1>{{ place.name or "Your coordinates" }}</h1>
+        <p class="coordinates">
+            {{ "%.3f" | format(night.latitude | abs) }}° {{ "N" if night.latitude >= 0 else "S" }},
+            {{ "%.3f" | format(night.longitude | abs) }}° {{ "E" if night.longitude >= 0 else "W" }}
+            · times in {{ night.timezone | replace("_", " ") }}
+        </p>
+    </div>
     <nav class="night-nav" aria-label="Change night">
-        <a href="{{ url_for('night', **previous_night) }}">← Previous night</a>
-        <a href="{{ url_for('night', **next_night) }}">Next night →</a>
+        <a class="btn-ghost" href="{{ url_for('night', **previous_night) }}">← Previous night</a>
+        <a class="btn-ghost" href="{{ url_for('night', **next_night) }}">Next night →</a>
     </nav>
 </section>
 
@@ -108,65 +126,77 @@
 <p class="notice">{{ notice }}</p>
 {% endfor %}
 
-<section class="summary" aria-label="The night at a glance">
-    <div class="tile">
-        <span class="tile-label">Sunset – sunrise</span>
-        <span class="tile-value">
-            {% if night.sunset and night.sunrise %}{{ night.sunset | clock }} – {{ night.sunrise | clock }}
-            {% elif night.darkness %}Sun stays down{% else %}Sun stays up{% endif %}
-        </span>
-    </div>
-    <div class="tile">
-        <span class="tile-label">{{ "Dark sky" if night.darkness == "astronomical" else "Darkest sky" }}</span>
-        <span class="tile-value">
-            {% if night.dark_from and night.dark_until %}
-            {{ night.dark_from | clock }} – {{ night.dark_until | clock }}
-            {% elif night.darkness %}All night{% else %}None{% endif %}
-        </span>
-    </div>
-    <div class="tile">
-        <span class="tile-label">Sky brightness</span>
-        <span class="tile-value">{{ "%.1f" | format(sky_brightness.magnitude) }} <small>mag/arcsec²</small></span>
-        <span class="tile-note">{{ sky_brightness.description }} · {{ sky_brightness.source }}</span>
-        <a class="tile-note" href="{{ light_pollution_map_url(night.latitude, night.longitude) }}"
-           target="_blank" rel="noopener">View light-pollution zones</a>
-    </div>
-    <div class="tile">
-        <span class="tile-label">Clouds</span>
-        {% if clouds %}
-        <span class="tile-value">{{ clouds.label }}</span>
-        <span class="tile-note">{{ (clouds.average * 100) | round | int }}% cover on average</span>
-        {% else %}
-        <span class="tile-value">No forecast</span>
-        <span class="tile-note">Forecasts reach 7 nights ahead</span>
-        {% endif %}
-    </div>
-</section>
-
-<section class="moon-summary" aria-labelledby="moon-heading">
-    {{ phase_picture(night) }}
-    <div class="moon-phase-caption">
-        <p class="tile-label">Moon phase · at local midnight</p>
-        <h2 id="moon-heading">{{ night.moon_phase }} <span>{{ (night.moon_illumination * 100) | round | int }}% lit</span></h2>
-    </div>
-    <p class="moonlight-note">A fuller Moon brightens the sky, making faint stars, galaxies and nebulae harder to see
-        while it is above the horizon. Moonlight is included in your visibility estimates.</p>
-</section>
-
-{% if clouds and clouds.hours %}
-<section class="clouds" aria-label="Cloud cover through the night">
-    <p class="cloud-caption">Cloud cover by hour <span>· whiter means cloudier</span></p>
-    <div class="cloud-timeline">
-        {% for moment, cover in clouds.hours %}
-        <div class="cloud-hour" style="--cover: {{ '%.2f' | format(cover) }}"
-             title="{{ moment | clock }}: {{ (cover * 100) | round | int }}% cloud">
-            <span class="cloud-percent">{{ (cover * 100) | round | int }}%</span>
-            <span class="cloud-time">{{ moment.strftime("%I").lstrip("0") }}{{ moment.strftime("%p") | lower }}</span>
+<section class="conditions-panel" aria-label="The night at a glance">
+    <div class="summary">
+        <div class="tile">
+            <span class="tile-label">Sunset – sunrise</span>
+            <span class="tile-value">
+                {% if night.sunset and night.sunrise %}{{ night.sunset | clock }} – {{ night.sunrise | clock }}
+                {% elif night.darkness %}Sun stays down{% else %}Sun stays up{% endif %}
+            </span>
         </div>
-        {% endfor %}
+        <div class="tile">
+            <span class="tile-label">{{ "Dark sky" if night.darkness == "astronomical" else "Darkest sky" }}</span>
+            <span class="tile-value">
+                {% if night.dark_from and night.dark_until %}
+                {{ night.dark_from | clock }} – {{ night.dark_until | clock }}
+                {% elif night.darkness %}All night{% else %}None{% endif %}
+            </span>
+        </div>
+        <div class="tile">
+            <span class="tile-label">Sky brightness</span>
+            <span class="tile-value">{{ "%.1f" | format(sky_brightness.magnitude) }} <small>mag/arcsec²</small></span>
+            <span class="tile-note">{{ sky_brightness.description }} · {{ sky_brightness.source }}</span>
+            <a class="tile-note" href="{{ light_pollution_map_url(night.latitude, night.longitude) }}"
+               target="_blank" rel="noopener">View light-pollution zones</a>
+        </div>
+        <div class="tile tile-moon">
+            <div class="moon-inline">
+                {{ phase_picture(night) }}
+                <div class="moon-inline-text">
+                    <span class="tile-label">Moon · midnight</span>
+                    <span class="tile-value" id="moon-heading">{{ night.moon_phase }}</span>
+                    <span class="tile-note">{{ (night.moon_illumination * 100) | round | int }}% lit</span>
+                </div>
+            </div>
+            <details class="moon-info">
+                <summary>About moonlight</summary>
+                <p class="moonlight-note">A fuller Moon brightens the sky, making faint stars, galaxies and nebulae harder to see
+                    while it is above the horizon. Moonlight is included in your visibility estimates.</p>
+            </details>
+        </div>
+        <div class="tile">
+            <span class="tile-label">Clouds</span>
+            {% if clouds %}
+            <span class="tile-value">{{ clouds.label }}</span>
+            <span class="tile-note">{{ (clouds.average * 100) | round | int }}% cover on average</span>
+            {% else %}
+            <span class="tile-value">No forecast</span>
+            <span class="tile-note">Forecasts reach 7 nights ahead</span>
+            {% endif %}
+        </div>
     </div>
+
+    {% if clouds and clouds.hours %}
+    <div class="clouds" aria-label="Cloud cover through the night">
+        <p class="cloud-caption">Cloud cover by hour <span>· taller bar means cloudier · select an hour to jump the chart</span></p>
+        <div class="cloud-timeline">
+            {% for moment, cover in clouds.hours %}
+            <button type="button" class="cloud-hour" style="--cover: {{ '%.2f' | format(cover) }}"
+                    data-cloud-time="{{ moment.isoformat() }}"
+                    aria-pressed="false"
+                    title="{{ moment | clock }}: {{ (cover * 100) | round | int }}% cloud">
+                <span class="cloud-percent">{{ (cover * 100) | round | int }}%</span>
+                <span class="cloud-bar-track" aria-hidden="true">
+                    <span class="cloud-bar-fill"></span>
+                </span>
+                <span class="cloud-time">{{ moment.strftime("%I").lstrip("0") }}{{ moment.strftime("%p") | lower }}</span>
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 </section>
-{% endif %}
 
 {% if night.darkness == "nautical" %}
 <p class="notice">
@@ -187,45 +217,47 @@
 
 {% include "_observing_lists.html" %}
 
-<details class="explainer">
-    <summary>How the ranking works</summary>
-    <p>
-        For every object and every five minutes of the night, Nox Orbis
-        estimates how much brighter the object is than the faintest thing
-        you could detect at that spot in the sky.
-    </p>
-    <ul>
-        <li><strong>Sky background.</strong> Light pollution at your location, plus twilight, plus moonlight, which depends on the Moon's phase, its height, and how close it is to the object.</li>
-        <li><strong>Equipment.</strong> Binoculars and telescopes gather more light than the eye, which reveals fainter objects.</li>
-        <li><strong>Altitude.</strong> Objects near the horizon are dimmed by the extra air their light crosses.</li>
-        <li><strong>Size.</strong> A galaxy's light is spread over an area, so it is harder to see than a star of the same magnitude.</li>
-        <li><strong>Clouds.</strong> For the next 7 nights, the score is scaled by how much of the sky is forecast to be clear at that hour. Further ahead there is no forecast, so the ranking assumes a clear sky.</li>
-    </ul>
-    <p>
-        The score is taken at each object's best moment of the night.
-        <em>Easy</em> means obvious, <em>Visible</em> means it should be there
-        once you find the spot, and <em>Challenging</em> means at the limit:
-        use averted vision and let your eyes adapt for 20 minutes. The rating
-        says how easy the object is at that moment through a gap in the
-        clouds; the score also counts how likely the gap is. These are
-        estimates, and real skies vary.
-    </p>
-</details>
-<details class="explainer">
-    <summary>What's in the catalog?</summary>
-    {% set coverage = catalog_coverage() %}
-    <p>{{ coverage.deep_sky }} deep-sky objects from OpenNGC: {{ coverage.messier }} Messier entries
-        and {{ coverage.additional }} additional objects. Alongside eligible objects of magnitude 7 or brighter,
-        the selection includes documented targets for binoculars and modest backyard telescopes.
-        {{ coverage.curated }} entries have sourced observing notes and approximate brightness values, marked ≈.
-        Original OpenNGC magnitudes remain separate; missing measurements are not filled in as facts.
-        Other entries use visual magnitude where available, otherwise blue magnitude.
-        The Moon and seven planets are calculated separately. The chart also has {{ coverage.stars }} background stars to magnitude 6.</p>
-    <p>NGC 5866 is included as M102 following NASA's Messier guide; this historical identification is disputed.
-        This starter catalog still omits many fainter non-Messier telescope targets.
-        {% if coverage.missing_messier %}Messier entries absent from the bundled selection: {{ coverage.missing_messier | join(', ') }}.{% endif %}
+<div class="explainers">
+    <details class="explainer">
+        <summary>How the ranking works</summary>
+        <p>
+            For every object and every five minutes of the night, Nox Orbis
+            estimates how much brighter the object is than the faintest thing
+            you could detect at that spot in the sky.
         </p>
-</details>
+        <ul>
+            <li><strong>Sky background.</strong> Light pollution at your location, plus twilight, plus moonlight, which depends on the Moon's phase, its height, and how close it is to the object.</li>
+            <li><strong>Equipment.</strong> Binoculars and telescopes gather more light than the eye, which reveals fainter objects.</li>
+            <li><strong>Altitude.</strong> Objects near the horizon are dimmed by the extra air their light crosses.</li>
+            <li><strong>Size.</strong> A galaxy's light is spread over an area, so it is harder to see than a star of the same magnitude.</li>
+            <li><strong>Clouds.</strong> For the next 7 nights, the score is scaled by how much of the sky is forecast to be clear at that hour. Further ahead there is no forecast, so the ranking assumes a clear sky.</li>
+        </ul>
+        <p>
+            The score is taken at each object's best moment of the night.
+            <em>Easy</em> means obvious, <em>Visible</em> means it should be there
+            once you find the spot, and <em>Challenging</em> means at the limit:
+            use averted vision and let your eyes adapt for 20 minutes. The rating
+            says how easy the object is at that moment through a gap in the
+            clouds; the score also counts how likely the gap is. These are
+            estimates, and real skies vary.
+        </p>
+    </details>
+    <details class="explainer">
+        <summary>What's in the catalog?</summary>
+        {% set coverage = catalog_coverage() %}
+        <p>{{ coverage.deep_sky }} deep-sky objects from OpenNGC: {{ coverage.messier }} Messier entries
+            and {{ coverage.additional }} additional objects. Alongside eligible objects of magnitude 7 or brighter,
+            the selection includes documented targets for binoculars and modest backyard telescopes.
+            {{ coverage.curated }} entries have sourced observing notes and approximate brightness values, marked ≈.
+            Original OpenNGC magnitudes remain separate; missing measurements are not filled in as facts.
+            Other entries use visual magnitude where available, otherwise blue magnitude.
+            The Moon and seven planets are calculated separately. The chart also has {{ coverage.stars }} background stars to magnitude 6.</p>
+        <p>NGC 5866 is included as M102 following NASA's Messier guide; this historical identification is disputed.
+            This starter catalog still omits many fainter non-Messier telescope targets.
+            {% if coverage.missing_messier %}Messier entries absent from the bundled selection: {{ coverage.missing_messier | join(', ') }}.{% endif %}
+            </p>
+    </details>
+</div>
 <script id="sky-map-data" type="application/json">{{ sky_map | tojson }}</script>
 <script src="{{ url_for('static', filename='observing-lists.js') }}" defer></script>
 <script src="{{ url_for('static', filename='sky-map.js') }}" defer></script>

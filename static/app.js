@@ -1,3 +1,36 @@
+// Red-light field mode: switch between Observatory Instrument and OLED black
+// with crimson text to preserve dark adaptation outdoors.
+(function () {
+    const toggle = document.getElementById("redlight-toggle");
+    if (!toggle) return;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+    function apply(redlight) {
+        if (redlight) {
+            document.documentElement.dataset.theme = "redlight";
+        } else {
+            delete document.documentElement.dataset.theme;
+        }
+        toggle.setAttribute("aria-pressed", String(redlight));
+        if (themeMeta) {
+            themeMeta.setAttribute("content", redlight ? "#000000" : "#090a0c");
+        }
+        try {
+            if (redlight) {
+                localStorage.setItem("noxorbis-theme", "redlight");
+            } else {
+                localStorage.removeItem("noxorbis-theme");
+            }
+        } catch (e) {}
+    }
+
+    toggle.hidden = false;
+    toggle.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "redlight"));
+    toggle.addEventListener("click", function () {
+        apply(document.documentElement.dataset.theme !== "redlight");
+    });
+})();
+
 // "Use my location": ask the browser where the device is, then show the sky
 // for that spot with whatever else is chosen in the form.
 
