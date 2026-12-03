@@ -1,11 +1,14 @@
 <section id="observing-lists" class="observing-lists" aria-label="Observing lists">
-    <div class="observing-tabs" aria-label="Choose an observing list" hidden>
-        <button type="button" id="list-tab-home" aria-controls="list-home">
-            Tonight's best <span class="count">{{ result.sightings | length }}</span>
-        </button>
-        <button type="button" id="list-tab-dark" aria-controls="list-dark">
-            Darker sky{% if darker and darker.site %} <span class="count">{{ darker.new | length }}</span>{% endif %}
-        </button>
+    <div class="observing-toolbar">
+        <div class="observing-tabs" aria-label="Choose an observing list" hidden>
+            <button type="button" id="list-tab-home" aria-controls="list-home">
+                Tonight's best <span class="count">{{ result.sightings | length }}</span>
+            </button>
+            <button type="button" id="list-tab-dark" aria-controls="list-dark">
+                Darker sky{% if darker and darker.site %} <span class="count">{{ darker.new | length }}</span>{% endif %}
+            </button>
+        </div>
+        <div class="observing-filters" id="observing-filters" role="group" aria-label="Filter targets" hidden></div>
     </div>
 
     <section id="list-home">

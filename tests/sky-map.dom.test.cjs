@@ -246,3 +246,53 @@ test('a target with no catalog magnitude shows its sourced estimate in the map d
         window.close();
     }
 });
+
+test('red-light mode, list filter chips, and interactive cloud hours work cleanly', async () => {
+    const html = execFileSync(python, ['-c', pageFixture], {cwd: root, encoding: 'utf8', maxBuffer: 2e6});
+    const dom = new JSDOM(html, {url: 'http://noxorbis.test/sky', runScripts: 'outside-only'});
+    const {window} = dom;
+    const {document} = window;
+    const get = id => document.getElementById(id);
+    window.matchMedia = () => ({matches: true});
+    window.HTMLElement.prototype.scrollIntoView = () => {};
+    window.fetch = async url => {
+        const {stdout} = await run(python, ['-c', api, url], {cwd: root, maxBuffer: 2e6});
+        const response = JSON.parse(stdout);
+        return {ok: response.status === 200, json: async () => response.body};
+    };
+    try {
+        window.eval(readFileSync(path.join(root, 'static/app.js'), 'utf8'));
+        const toggle = get('redlight-toggle');
+        assert.equal(toggle.hidden, false);
+        assert.equal(toggle.getAttribute('aria-pressed'), 'false');
+        toggle.click();
+        assert.equal(document.documentElement.dataset.theme, 'redlight');
+        assert.equal(toggle.getAttribute('aria-pressed'), 'true');
+        assert.equal(window.localStorage.getItem('noxorbis-theme'), 'redlight');
+        toggle.click();
+        assert.equal(document.documentElement.dataset.theme, undefined);
+        assert.equal(toggle.getAttribute('aria-pressed'), 'false');
+        assert.equal(window.localStorage.getItem('noxorbis-theme'), null);
+
+        window.eval(readFileSync(path.join(root, 'static/observing-lists.js'), 'utf8'));
+        const filterBar = get('observing-filters');
+        assert.equal(filterBar.hidden, false);
+        const easyChip = filterBar.querySelector('button[data-filter="easy"]');
+        assert.ok(easyChip);
+        easyChip.click();
+        assert.equal(easyChip.getAttribute('aria-pressed'), 'true');
+        const visibleRows = [...get('list-home').querySelectorAll('tbody tr')].filter(r => !r.hidden);
+        assert.ok(visibleRows.length > 0);
+        assert.ok(visibleRows.every(r => r.dataset.rating === 'Easy'));
+
+        window.eval(readFileSync(path.join(root, 'static/sky-map.js'), 'utf8'));
+        await waitFor(() => !get('sky-map').hasAttribute('aria-busy'));
+        const cloudBtn = document.querySelectorAll('.cloud-hour[data-cloud-time]')[1];
+        assert.ok(cloudBtn);
+        cloudBtn.click();
+        await waitFor(() => !get('sky-map').hasAttribute('aria-busy'));
+        assert.equal(cloudBtn.getAttribute('aria-pressed'), 'true');
+    } finally {
+        window.close();
+    }
+});

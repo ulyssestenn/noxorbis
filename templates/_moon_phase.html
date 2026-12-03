@@ -1,22 +1,22 @@
 {% macro phase_picture(night) %}
 {% set shape = moon_graphic(night) %}
-<svg class="moon-phase-picture" viewBox="0 0 100 100" width="80" height="80" role="img"
+<svg class="moon-phase-picture" viewBox="0 0 100 100" width="44" height="44" role="img"
      aria-labelledby="moon-picture-title moon-picture-description">
     <title id="moon-picture-title">{{ night.moon_phase }}, {{ (night.moon_illumination * 100) | round | int }}% illuminated</title>
     <desc id="moon-picture-description">Phase illustration for this night at local midnight. The Moon's tilt in the sky varies; surface markings are illustrative.</desc>
     <defs>
         <radialGradient id="moon-surface" cx="35%" cy="30%" r="75%">
-            <stop offset="0" stop-color="#f6f2e8"/>
-            <stop offset="1" stop-color="#b4b3af"/>
+            <stop offset="0" class="moon-stop-light"/>
+            <stop offset="1" class="moon-stop-mid"/>
         </radialGradient>
         <clipPath id="moon-lit-region">
             <path d="{{ shape.path }}" transform="rotate({{ shape.rotation }} 50 50)"/>
         </clipPath>
     </defs>
-    <circle cx="50" cy="50" r="40" fill="#1b2334"/>
+    <circle cx="50" cy="50" r="40" class="moon-dark-side"/>
     <g clip-path="url(#moon-lit-region)">
         <circle cx="50" cy="50" r="40" fill="url(#moon-surface)"/>
-        <g fill="#596579" opacity="0.18">
+        <g class="moon-maria" opacity="0.18">
             <ellipse cx="38" cy="36" rx="12" ry="15"/>
             <ellipse cx="60" cy="28" rx="9" ry="10"/>
             <ellipse cx="33" cy="58" rx="8" ry="10"/>
@@ -24,6 +24,6 @@
             <circle cx="49" cy="74" r="4"/>
         </g>
     </g>
-    <circle cx="50" cy="50" r="40" fill="none" stroke="#627087" stroke-width="0.8"/>
+    <circle cx="50" cy="50" r="40" fill="none" class="moon-rim" stroke-width="1"/>
 </svg>
 {% endmacro %}

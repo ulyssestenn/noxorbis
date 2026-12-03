@@ -2,12 +2,11 @@
 
 {% block main %}
 <section class="hero">
+    <p class="eyebrow">Sky observing planner</p>
     <h1>What's worth looking at tonight?</h1>
     <p class="lede">
-        Pick a place, a night and what you'll be observing with. Nox Orbis
-        ranks the planets, clusters, nebulae and galaxies you'll be able to
-        see, allowing for light pollution, moonlight and the cloud forecast,
-        and tells you when each one is at its best.
+        Ranked planets, clusters, nebulae and galaxies for your exact sky—accounting
+        for light pollution, moonlight and tonight's cloud forecast.
     </p>
 
     {% if error %}
@@ -16,6 +15,24 @@
 
     {% set autofocus = true %}
     {% include "_search_form.html" %}
+
+    <div class="sample-skies" aria-label="Sample observing locations">
+        <p class="sample-skies-label">Or try a sample night:</p>
+        <div class="sample-skies-grid">
+            <a class="sample-sky" data-sample-sky href="{{ url_for('night', location='Cambridge, MA', date=today, equipment='binoculars', travel=50) }}">
+                <span class="sample-sky-name">Cambridge, MA</span>
+                <span class="sample-sky-meta">Urban sky · Binoculars · 50 mi</span>
+            </a>
+            <a class="sample-sky" data-sample-sky href="{{ url_for('night', location='Joshua Tree, CA', date=today, equipment='eye', travel=0) }}">
+                <span class="sample-sky-name">Joshua Tree, CA</span>
+                <span class="sample-sky-meta">Dark desert · Naked eye</span>
+            </a>
+            <a class="sample-sky" data-sample-sky href="{{ url_for('night', location='Mauna Kea, HI', date=today, equipment='telescope', travel=0) }}">
+                <span class="sample-sky-name">Mauna Kea, HI</span>
+                <span class="sample-sky-meta">Pristine summit · Telescope</span>
+            </a>
+        </div>
+    </div>
 </section>
 
 {% if not error %}
@@ -23,7 +40,13 @@
     // The server only knows its own date; "tonight" should mean the visitor's.
     const now = new Date();
     const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-    document.querySelector('input[name="date"]').value = local.toISOString().slice(0, 10);
+    const localDate = local.toISOString().slice(0, 10);
+    document.querySelector('input[name="date"]').value = localDate;
+    document.querySelectorAll('a[data-sample-sky]').forEach(function (link) {
+        const url = new URL(link.href, window.location.origin);
+        url.searchParams.set('date', localDate);
+        link.href = url.pathname + url.search;
+    });
 </script>
 {% endif %}
 {% endblock %}
