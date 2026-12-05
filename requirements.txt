@@ -1,4 +1,6 @@
 Flask
+numpy
 requests
 skyfield
 skyfield-data
+tzdata; sys_platform == "win32"
